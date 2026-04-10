@@ -1,0 +1,90 @@
+@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 220 33% 98%;
+    --foreground: 216 25% 11%;
+    --card: 0 0% 100%;
+    --card-foreground: 216 25% 11%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 216 25% 11%;
+    --primary: 27 100% 30%;
+    --primary-foreground: 0 0% 100%;
+    --primary-container: 24 81% 52%;
+    --primary-container-foreground: 0 0% 100%;
+    --primary-fixed: 24 100% 89%;
+    --primary-fixed-dim: 27 100% 77%;
+    --secondary: 218 37% 41%;
+    --secondary-foreground: 0 0% 100%;
+    --secondary-container: 219 100% 82%;
+    --secondary-fixed: 222 100% 91%;
+    --tertiary: 201 100% 28%;
+    --tertiary-foreground: 0 0% 100%;
+    --tertiary-container: 199 100% 45%;
+    --tertiary-fixed: 207 100% 90%;
+    --error: 0 70% 41%;
+    --error-foreground: 0 0% 100%;
+    --error-container: 0 100% 93%;
+    --on-error-container: 0 80% 30%;
+    --muted: 220 18% 95%;
+    --muted-foreground: 220 9% 46%;
+    --accent: 220 18% 95%;
+    --accent-foreground: 216 25% 11%;
+    --destructive: 0 70% 41%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 220 13% 91%;
+    --input: 220 13% 91%;
+    --ring: 27 100% 30%;
+    --radius: 0.5rem;
+
+    --surface: 220 33% 98%;
+    --surface-container: 220 14% 93%;
+    --surface-container-low: 220 20% 96%;
+    --surface-container-high: 220 12% 91%;
+    --surface-container-highest: 220 10% 88%;
+    --surface-container-lowest: 0 0% 100%;
+    --on-surface: 216 25% 11%;
+    --on-surface-variant: 20 17% 28%;
+    --outline: 20 14% 47%;
+    --outline-variant: 22 25% 78%;
+    --navy: 216 53% 26%;
+
+    --sidebar-background: 220 20% 96%;
+    --sidebar-foreground: 240 5.3% 26.1%;
+    --sidebar-primary: 240 5.9% 10%;
+    --sidebar-primary-foreground: 0 0% 98%;
+    --sidebar-accent: 240 4.8% 95.9%;
+    --sidebar-accent-foreground: 240 5.9% 10%;
+    --sidebar-border: 220 13% 91%;
+    --sidebar-ring: 217.2 91.2% 59.8%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground font-body;
+  }
+  h1, h2, h3, .font-headline {
+    font-family: 'Be Vietnam Pro', sans-serif;
+  }
+}
+
+@layer utilities {
+  .signature-gradient {
+    background: linear-gradient(135deg, hsl(27 100% 30%) 0%, hsl(24 81% 52%) 100%);
+  }
+  .custom-shadow {
+    box-shadow: 0 4px 20px -2px rgba(27, 58, 107, 0.04), 0 12px 40px -8px rgba(27, 58, 107, 0.08);
+  }
+  .glass-panel {
+    background: rgba(255, 255, 255, 0.8);
+    backdrop-filter: blur(12px);
+  }
+}
