@@ -20,6 +20,10 @@ type LeadContextType = {
   addLead: (lead: Omit<Lead, 'id'>) => void;
   updateLead: (id: string, lead: Partial<Lead>) => void;
   deleteLead: (id: string) => void;
+  isModalOpen: boolean;
+  editingLead: Lead | null;
+  openModal: (lead?: Lead) => void;
+  closeModal: () => void;
 };
 
 const LeadContext = createContext<LeadContextType | undefined>(undefined);
@@ -27,6 +31,8 @@ const LeadContext = createContext<LeadContextType | undefined>(undefined);
 export const LeadProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [leads, setLeads] = useState<Lead[]>([]);
   const [isLoaded, setIsLoaded] = useState(false);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [editingLead, setEditingLead] = useState<Lead | null>(null);
 
   const STORAGE_KEY = 'vibe_leads_data_v1';
 
@@ -57,8 +63,18 @@ export const LeadProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setLeads((prev) => prev.filter((l) => l.id !== id));
   };
 
+  const openModal = (lead?: Lead) => {
+    setEditingLead(lead || null);
+    setIsModalOpen(true);
+  };
+
+  const closeModal = () => {
+    setIsModalOpen(false);
+    setEditingLead(null);
+  };
+
   return (
-    <LeadContext.Provider value={{ leads, addLead, updateLead, deleteLead }}>
+    <LeadContext.Provider value={{ leads, addLead, updateLead, deleteLead, isModalOpen, editingLead, openModal, closeModal }}>
       {children}
     </LeadContext.Provider>
   );

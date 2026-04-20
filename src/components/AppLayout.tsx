@@ -3,6 +3,8 @@
 import { ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { LayoutDashboard, UserSearch, Brain, Settings, PlusCircle, Bell, HelpCircle, Zap } from "lucide-react";
+import { useLeads } from "@/contexts/LeadContext";
+import AddLeadModal from "./AddLeadModal";
 
 const navItems = [
   { label: "Dashboard", icon: LayoutDashboard, path: "/dashboard" },
@@ -20,6 +22,7 @@ const topNavItems = [
 const AppLayout = ({ children }: { children: ReactNode }) => {
   const pathname = usePathname();
   const router = useRouter();
+  const { openModal } = useLeads();
 
   return (
     <div className="flex min-h-screen bg-surface text-on-surface">
@@ -59,7 +62,10 @@ const AppLayout = ({ children }: { children: ReactNode }) => {
 
         {/* New Lead button */}
         <div className="p-4">
-          <button className="w-full signature-gradient text-primary-foreground font-bold py-3 px-4 rounded-lg flex items-center justify-center gap-2 shadow-lg hover:opacity-90 transition-opacity">
+          <button
+            onClick={() => openModal()}
+            className="w-full signature-gradient text-primary-foreground font-bold py-3 px-4 rounded-lg flex items-center justify-center gap-2 shadow-lg hover:opacity-90 transition-opacity"
+          >
             <PlusCircle className="w-5 h-5" />
             <span>New Lead</span>
           </button>
@@ -113,6 +119,8 @@ const AppLayout = ({ children }: { children: ReactNode }) => {
         {/* Content */}
         <main className="p-6 md:p-10 flex-1">{children}</main>
       </div>
+
+      <AddLeadModal />
     </div>
   );
 };
