@@ -1,29 +1,29 @@
-import { useParams, useNavigate } from "react-router-dom";
-import AppLayout from "@/components/AppLayout";
+"use client";
+
+import { useParams, useRouter } from "next/navigation";
 import { Phone, Mail, Facebook, Pencil, Users, PhoneCall, MailIcon, AlertCircle, Info, Star, PlusCircle } from "lucide-react";
 import { useLeads } from "@/contexts/LeadContext";
 
 const LeadDetail = () => {
-  const { id } = useParams();
-  const navigate = useNavigate();
+  const params = useParams<{ id: string }>();
+  const id = params?.id;
+  const router = useRouter();
   const { leads } = useLeads();
   
   const lead = leads.find(l => l.id === id);
 
   if (!lead) {
     return (
-      <AppLayout>
-        <div className="flex flex-col items-center justify-center p-20 text-center space-y-4">
+      <div className="flex flex-col items-center justify-center p-20 text-center space-y-4">
           <h2 className="text-2xl font-bold text-navy">Không tìm thấy khách hàng</h2>
           <p className="text-secondary mb-6">Dữ liệu có thể chưa được lưu hoặc đã bị xóa. Vui lòng quay lại danh sách.</p>
           <button 
-            onClick={() => navigate("/leads")}
+            onClick={() => router.push("/leads")}
             className="px-6 py-2 bg-primary text-white rounded-lg"
           >
             Quay lại danh sách
           </button>
-        </div>
-      </AppLayout>
+      </div>
     );
   }
 
@@ -34,17 +34,16 @@ const LeadDetail = () => {
   };
 
   return (
-    <AppLayout>
-      <div className="max-w-7xl mx-auto">
+    <div className="max-w-7xl mx-auto">
         {/* Breadcrumb + CTA */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
           <nav className="flex items-center gap-2 text-sm font-medium">
-            <span className="text-secondary/60 cursor-pointer hover:underline" onClick={() => navigate("/leads")}>Khách hàng</span>
+            <span className="text-secondary/60 cursor-pointer hover:underline" onClick={() => router.push("/leads")}>Khách hàng</span>
             <span className="text-on-surface-variant/40">›</span>
             <span className="text-navy font-bold">{lead.name}</span>
           </nav>
           <button
-            onClick={() => navigate("/sale-guru")}
+            onClick={() => router.push("/sale-guru")}
             className="signature-gradient text-primary-foreground px-6 py-2.5 rounded-lg font-headline font-bold text-sm flex items-center gap-2 shadow-lg hover:shadow-xl transition-all active:scale-95"
           >
             <span>🧠</span>
@@ -109,7 +108,7 @@ const LeadDetail = () => {
 
               <div className="mt-8 pt-6 border-t border-outline-variant/10">
                 <button 
-                  onClick={() => navigate("/leads")}
+                  onClick={() => router.push("/leads")}
                   className="w-full py-3 rounded-lg border-2 border-primary text-primary font-bold hover:bg-primary-fixed/30 transition-colors"
                 >
                   Quay lại danh sách
@@ -212,8 +211,7 @@ const LeadDetail = () => {
             </div>
           </section>
         </div>
-      </div>
-    </AppLayout>
+    </div>
   );
 };
 

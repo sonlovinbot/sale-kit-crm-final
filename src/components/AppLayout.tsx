@@ -1,5 +1,7 @@
+"use client";
+
 import { ReactNode } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { usePathname, useRouter } from "next/navigation";
 import { LayoutDashboard, UserSearch, Brain, Settings, PlusCircle, Bell, HelpCircle, Zap } from "lucide-react";
 
 const navItems = [
@@ -16,8 +18,8 @@ const topNavItems = [
 ];
 
 const AppLayout = ({ children }: { children: ReactNode }) => {
-  const location = useLocation();
-  const navigate = useNavigate();
+  const pathname = usePathname();
+  const router = useRouter();
 
   return (
     <div className="flex min-h-screen bg-surface text-on-surface">
@@ -37,11 +39,11 @@ const AppLayout = ({ children }: { children: ReactNode }) => {
         {/* Nav */}
         <nav className="flex-1 px-4 space-y-1 mt-4">
           {navItems.map((item) => {
-            const isActive = location.pathname === item.path;
+            const isActive = pathname === item.path;
             return (
               <button
                 key={item.label}
-                onClick={() => navigate(item.path)}
+                onClick={() => router.push(item.path)}
                 className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all text-left ${
                   isActive
                     ? "bg-surface-container-lowest text-primary-container font-bold shadow-sm"
@@ -70,11 +72,11 @@ const AppLayout = ({ children }: { children: ReactNode }) => {
         <header className="sticky top-0 z-40 w-full px-6 py-3 bg-surface/80 backdrop-blur-md flex justify-between items-center border-b border-outline-variant/20">
           <div className="hidden lg:flex items-center gap-6">
             {topNavItems.map((item) => {
-              const isActive = location.pathname === item.path;
+              const isActive = pathname === item.path;
               return (
                 <button
                   key={item.label}
-                  onClick={() => navigate(item.path)}
+                  onClick={() => router.push(item.path)}
                   className={`font-headline text-sm font-semibold transition-colors ${
                     isActive
                       ? "text-primary-container border-b-2 border-primary-container pb-1"

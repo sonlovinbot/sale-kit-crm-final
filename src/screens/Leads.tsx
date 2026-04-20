@@ -1,11 +1,12 @@
+"use client";
+
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import AppLayout from "@/components/AppLayout";
+import { useRouter } from "next/navigation";
 import { Search, UserPlus, Filter, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Pencil, Eye, Trash2, X } from "lucide-react";
 import { useLeads, Lead } from "@/contexts/LeadContext";
 
 const Leads = () => {
-  const navigate = useNavigate();
+  const router = useRouter();
   const { leads, addLead, updateLead, deleteLead } = useLeads();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingLeadId, setEditingLeadId] = useState<string | null>(null);
@@ -94,8 +95,7 @@ const Leads = () => {
   };
 
   return (
-    <AppLayout>
-      <div className="max-w-7xl mx-auto w-full space-y-8">
+    <div className="max-w-7xl mx-auto w-full space-y-8">
         {/* Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
@@ -174,7 +174,7 @@ const Leads = () => {
                   </tr>
                 ) : leads.map((lead) => (
                   <tr key={lead.id} className="hover:bg-surface-container-low transition-colors group border-b border-surface-container">
-                    <td className="py-4 px-4 font-semibold text-navy cursor-pointer hover:underline" onClick={() => navigate(`/leads/${lead.id}`)}>{lead.name}</td>
+                    <td className="py-4 px-4 font-semibold text-navy cursor-pointer hover:underline" onClick={() => router.push(`/leads/${lead.id}`)}>{lead.name}</td>
                     <td className="py-4 px-4 text-on-surface-variant">{lead.company}</td>
                     <td className="py-4 px-4 font-mono text-outline">{lead.phone}</td>
                     <td className="py-4 px-4">
@@ -269,8 +269,7 @@ const Leads = () => {
             </div>
           </div>
         )}
-      </div>
-    </AppLayout>
+    </div>
   );
 };
 

@@ -1,4 +1,5 @@
-import AppLayout from "@/components/AppLayout";
+"use client";
+
 import { Users, FileText, Handshake, AlertTriangle, Calendar, Download, Trash2 } from "lucide-react";
 import { useLeads } from "@/contexts/LeadContext";
 
@@ -91,8 +92,7 @@ const Dashboard = () => {
   }
 
   return (
-    <AppLayout>
-      <div className="space-y-10 max-w-7xl mx-auto">
+    <div className="space-y-10 max-w-7xl mx-auto">
         {/* Welcome */}
         <section className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div className="space-y-1">
@@ -234,8 +234,7 @@ const Dashboard = () => {
             </div>
           </div>
         </section>
-      </div>
-    </AppLayout>
+    </div>
   );
 };
 
