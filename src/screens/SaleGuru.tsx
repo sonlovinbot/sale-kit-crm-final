@@ -1,5 +1,6 @@
+"use client";
+
 import { useState, useMemo, useEffect } from "react";
-import AppLayout from "@/components/AppLayout";
 import { Brain, Sparkles, AtSign, HelpCircle, Shield, CheckCircle, Copy, ChevronDown } from "lucide-react";
 import { useLeads } from "@/contexts/LeadContext";
 
@@ -35,8 +36,7 @@ const SaleGuru = () => {
   }, [selectedLeadId]);
 
   return (
-    <AppLayout>
-      <div className="max-w-4xl mx-auto">
+    <div className="max-w-4xl mx-auto">
         {/* Header */}
         <div className="flex items-center gap-4 mb-8">
           <div className="w-12 h-12 rounded-xl bg-primary-container/10 flex items-center justify-center text-primary-container">
@@ -200,8 +200,7 @@ const SaleGuru = () => {
             </div>
           )}
         </div>
-      </div>
-    </AppLayout>
+    </div>
   );
 };
 
