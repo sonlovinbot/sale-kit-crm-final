@@ -22,7 +22,7 @@ The goal is to move lead persistence to Supabase while keeping the existing UI m
 - Support a single shared workspace only.
 - Use `profiles.role` with two values: `leader` and `sales`.
 - Use email/password authentication in phase 2.
-- Model `owner` as a real relation to a user profile, not a free-form string.
+- In the final system, model `owner` as a real relation to a user profile, not a free-form string.
 
 ## Recommended Architecture
 
@@ -37,7 +37,24 @@ This approach keeps the current UX stable while avoiding a second migration late
 
 ## Data Model
 
-### `profiles`
+### `leads` in phase 1
+
+Purpose: replace browser-local persistence without requiring auth to exist yet.
+
+Columns:
+
+- `id uuid primary key default gen_random_uuid()`
+- `name text not null`
+- `company text not null default ''`
+- `phone text not null`
+- `status text not null`
+- `notes text not null default ''`
+- `owner_name text not null`
+- `last_contact_at timestamptz`
+- `created_at timestamptz not null default now()`
+- `updated_at timestamptz not null default now()`
+
+### `profiles` in phase 2
 
 Purpose: store application-specific user metadata for authenticated users.
 
@@ -51,9 +68,9 @@ Columns:
 - `created_at timestamptz not null default now()`
 - `updated_at timestamptz not null default now()`
 
-### `leads`
+### `leads` after phase 2 migration
 
-Purpose: store CRM leads in Supabase.
+Purpose: move ownership from display text to real user relations once auth exists.
 
 Columns:
 
@@ -96,6 +113,7 @@ Replace local-only lead persistence with Supabase CRUD while keeping the visible
 - Replace `LeadProvider` localStorage read/write with Supabase-backed read/write flows.
 - Keep the existing pages, layout, and modal interaction style.
 - Keep the current mock login behavior for now.
+- Keep `owner` as a display name backed by `owner_name` in the database until auth is introduced.
 
 ### Expected frontend shape
 
@@ -122,6 +140,7 @@ Add real authentication and role-based access control without redesigning the wh
 - Create and maintain `profiles`.
 - Protect app routes based on authenticated session.
 - Enforce role-based access in Supabase through RLS.
+- Migrate `leads.owner_name` to relational ownership using `owner_id`.
 - Replace free-form owner selection with real user selection from `profiles`.
 
 ### Permissions
@@ -174,6 +193,12 @@ This keeps loading, errors, refetching, and invalidation in the correct layer.
 ## RLS Direction
 
 Phase 1 can run without final business RLS if auth is not active yet, but the schema should be prepared for phase 2.
+
+Because phase 1 uses a browser anon client before auth exists, it should make the temporary access model explicit:
+
+- enable RLS on `leads`
+- add a clearly named temporary anon CRUD policy for phase 1
+- remove that temporary policy when phase 2 authenticated ownership policies are introduced
 
 Phase 2 should enable row-level security and policies aligned with the chosen model:
 
