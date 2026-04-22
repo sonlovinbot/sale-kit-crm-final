@@ -7,6 +7,14 @@ type LeadRow = Database["public"]["Tables"]["leads"]["Row"];
 type LeadInsertPayload = Database["public"]["Tables"]["leads"]["Insert"];
 type LeadUpdatePayload = Database["public"]["Tables"]["leads"]["Update"];
 
+const LEAD_STATUSES: ReadonlyArray<LeadStatus> = [
+  "Mới",
+  "Đang liên hệ",
+  "Đã báo giá",
+  "Đã chốt",
+  "Thất bại",
+];
+
 function getLeadTable() {
   return getSupabaseBrowserClient().from("leads");
 }
@@ -17,13 +25,21 @@ function throwIfError(error: { message: string } | null) {
   }
 }
 
+function assertLeadStatus(value: string): asserts value is LeadStatus {
+  if (!LEAD_STATUSES.includes(value as LeadStatus)) {
+    throw new Error(`Unsupported lead status: ${value}`);
+  }
+}
+
 export function mapLeadRowToLead(row: LeadRow): Lead {
+  assertLeadStatus(row.status);
+
   return {
     id: row.id,
     name: row.name,
     company: row.company,
     phone: row.phone,
-    status: row.status as LeadStatus,
+    status: row.status,
     notes: row.notes,
     ownerName: row.owner_name,
     lastContactAt: row.last_contact_at,
@@ -101,7 +117,13 @@ export async function updateLead(id: string, values: LeadFormValues) {
 }
 
 export async function deleteLead(id: string) {
-  const { error } = await getLeadTable().delete().eq("id", id);
+  const { data, error } = await getLeadTable()
+    .delete()
+    .eq("id", id)
+    .select("id")
+    .single();
 
   throwIfError(error);
+
+  return data.id;
 }
