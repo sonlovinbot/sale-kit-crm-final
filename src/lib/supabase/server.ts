@@ -18,15 +18,31 @@ export async function createSupabaseServerClient() {
         // Try to persist refreshed cookies when this store is mutable; server components can ignore failures.
         try {
           const mutableCookieStore = cookieStore as typeof cookieStore & {
-            set?: (name: string, value: string) => void;
-            delete?: (name: string) => void;
+            set?: (
+              name: string,
+              value: string,
+              options?: {
+                path?: string;
+                expires?: Date;
+                maxAge?: number;
+                domain?: string;
+                secure?: boolean;
+                httpOnly?: boolean;
+                sameSite?: "lax" | "strict" | "none";
+                priority?: "low" | "medium" | "high";
+              },
+            ) => void;
           };
 
           cookies.forEach(({ name, value, options }) => {
             if (options.maxAge === 0) {
-              mutableCookieStore.delete?.(name);
+              mutableCookieStore.set?.(name, "", {
+                ...options,
+                maxAge: 0,
+                expires: new Date(0),
+              });
             } else {
-              mutableCookieStore.set?.(name, value);
+              mutableCookieStore.set?.(name, value, options);
             }
           });
         } catch {
