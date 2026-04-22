@@ -26,6 +26,17 @@ create table if not exists public.leads (
 create index if not exists leads_created_at_idx on public.leads (created_at desc);
 create index if not exists leads_owner_name_idx on public.leads (owner_name);
 
+alter table public.leads enable row level security;
+
+-- Temporary phase 1 policy: anon CRUD is allowed until authenticated RLS replaces it in phase 2.
+drop policy if exists phase1_anon_manage_leads on public.leads;
+create policy phase1_anon_manage_leads
+on public.leads
+for all
+to anon
+using (true)
+with check (true);
+
 drop trigger if exists set_leads_updated_at on public.leads;
 create trigger set_leads_updated_at
 before update on public.leads

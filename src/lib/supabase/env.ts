@@ -1,14 +1,9 @@
-const SUPABASE_URL_KEY = "NEXT_PUBLIC_SUPABASE_URL";
-const SUPABASE_ANON_KEY = "NEXT_PUBLIC_SUPABASE_ANON_KEY";
-
 export type SupabaseEnv = {
   supabaseUrl: string;
   supabaseAnonKey: string;
 };
 
-function requireEnv(name: string) {
-  const value = process.env[name];
-
+function requireEnv(name: "NEXT_PUBLIC_SUPABASE_URL" | "NEXT_PUBLIC_SUPABASE_ANON_KEY", value: string | undefined) {
   if (!value) {
     throw new Error(`Missing required Supabase env var: ${name}`);
   }
@@ -18,7 +13,13 @@ function requireEnv(name: string) {
 
 export function getSupabaseEnv(): SupabaseEnv {
   return {
-    supabaseUrl: requireEnv(SUPABASE_URL_KEY),
-    supabaseAnonKey: requireEnv(SUPABASE_ANON_KEY),
+    supabaseUrl: requireEnv(
+      "NEXT_PUBLIC_SUPABASE_URL",
+      process.env.NEXT_PUBLIC_SUPABASE_URL,
+    ),
+    supabaseAnonKey: requireEnv(
+      "NEXT_PUBLIC_SUPABASE_ANON_KEY",
+      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+    ),
   };
 }
