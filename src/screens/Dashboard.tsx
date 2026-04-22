@@ -1,17 +1,12 @@
 "use client";
 
-import { Users, FileText, Handshake, AlertTriangle, Calendar, Download, Trash2 } from "lucide-react";
-import { useLeads } from "@/contexts/LeadContext";
+import React from "react";
+import { Users, FileText, Handshake, AlertTriangle, Calendar, Download } from "lucide-react";
+import { useLeadsQuery } from "@/hooks/use-leads-query";
+import { formatLeadLastContact, getLeadStatusClass } from "@/lib/leads/presentation";
 
 const Dashboard = () => {
-  const { leads } = useLeads();
-
-  const handleClearData = () => {
-    if (window.confirm("CẢNH BÁO: Hành động này sẽ xóa toàn bộ dữ liệu localStorage, bao gồm danh sách leads và các thiết lập khác trên máy. Bạn có chắc chắn?")) {
-      localStorage.clear();
-      window.location.reload();
-    }
-  };
+  const { data: leads = [], isPending, isError, error } = useLeadsQuery();
 
   const totalLeads = leads.length;
   const processingLeads = leads.filter(l => l.status === "Đang liên hệ" || l.status === "Đã báo giá").length;
@@ -62,20 +57,20 @@ const Dashboard = () => {
 
   const deals = leads.filter(l => l.status === "Đã chốt").map(l => ({
     initials: l.name.slice(0, 2).toUpperCase(),
-    bg: l.ownerColor,
+    bg: "bg-surface-container-high",
     name: l.name,
-    person: l.owner,
+    person: l.ownerName,
     value: "Đang cập nhật...",
     status: l.status,
-    statusClass: l.statusClass,
-    date: l.lastContact,
+    statusClass: getLeadStatusClass(l.status),
+    date: formatLeadLastContact(l.lastContactAt),
   }));
 
   const activities = leads.slice(0, 4).map(l => ({
-    name: l.owner,
+    name: l.ownerName,
     action: `Đã cập nhật trạng thái (${l.status}) cho`,
     target: l.name,
-    time: l.lastContact,
+    time: formatLeadLastContact(l.lastContactAt),
     color: "border-primary",
     isAI: false
   }));
@@ -107,13 +102,18 @@ const Dashboard = () => {
             <button className="bg-surface-container-low px-4 py-2 rounded-lg font-medium text-on-surface-variant flex items-center gap-2 hover:bg-surface-container-high transition-all">
               <Download className="w-4 h-4" /> Xuất báo cáo
             </button>
-            <button 
-              onClick={handleClearData}
-              className="bg-error/10 text-error px-4 py-2 rounded-lg font-medium flex items-center gap-2 hover:bg-error/20 transition-all border border-error/20">
-              <Trash2 className="w-4 h-4" /> Reset toàn bộ dữ liệu
-            </button>
           </div>
         </section>
+
+        {isPending ? (
+          <div className="rounded-xl bg-surface-container-lowest p-6 text-sm text-on-surface-variant custom-shadow">
+            Đang tải dữ liệu leads...
+          </div>
+        ) : isError ? (
+          <div className="rounded-xl bg-error-container p-6 text-sm text-on-error-container custom-shadow">
+            {(error as Error)?.message || "Không tải được dữ liệu leads."}
+          </div>
+        ) : null}
 
         {/* KPI Cards */}
         <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">

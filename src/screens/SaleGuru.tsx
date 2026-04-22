@@ -1,13 +1,13 @@
 "use client";
 
-import { useState, useMemo, useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { Brain, Sparkles, AtSign, HelpCircle, Shield, CheckCircle, Copy, ChevronDown } from "lucide-react";
-import { useLeads } from "@/contexts/LeadContext";
+import { useLeadsQuery } from "@/hooks/use-leads-query";
 
 const stages = ["Lần đầu tiếp cận", "Nuôi dưỡng", "Xử lý từ chối", "Tư vấn chuyên sâu", "Chốt đơn"];
 
 const SaleGuru = () => {
-  const { leads } = useLeads();
+  const { data: leads = [], isPending, isError, error } = useLeadsQuery();
   const [selectedLeadId, setSelectedLeadId] = useState<string>("");
   const [selectedStage, setSelectedStage] = useState("Nuôi dưỡng");
   const [showResults, setShowResults] = useState(false);
@@ -22,6 +22,31 @@ const SaleGuru = () => {
   const notesLength = selectedLead?.notes ? selectedLead.notes.trim().length : 0;
   const isNotesInsufficient = notesLength < 10;
 
+  // Whenever lead changes, reset results
+  useEffect(() => {
+    setShowResults(false);
+  }, [selectedLeadId]);
+
+  if (isPending) {
+    return (
+      <div className="max-w-4xl mx-auto">
+        <div className="rounded-xl bg-surface-container-lowest p-6 text-sm text-on-surface-variant custom-shadow">
+          Đang tải danh sách khách hàng cho Sale Guru...
+        </div>
+      </div>
+    );
+  }
+
+  if (isError) {
+    return (
+      <div className="max-w-4xl mx-auto">
+        <div className="rounded-xl bg-error-container p-6 text-sm text-on-error-container custom-shadow">
+          {(error as Error)?.message || "Không tải được danh sách khách hàng."}
+        </div>
+      </div>
+    );
+  }
+
   const handleGenerate = () => {
     if (!selectedLead) {
       alert("Hệ thống chưa có khách hàng hoặc chưa chọn khách hàng. Vui lòng thêm ở phần Khách Hàng.");
@@ -29,11 +54,6 @@ const SaleGuru = () => {
     }
     setShowResults(true);
   };
-
-  // Whenever lead changes, reset results
-  useEffect(() => {
-    setShowResults(false);
-  }, [selectedLeadId]);
 
   return (
     <div className="max-w-4xl mx-auto">
@@ -60,6 +80,7 @@ const SaleGuru = () => {
                 className="w-full bg-surface-container-low border-b-2 border-outline-variant/20 focus:border-primary-container px-4 py-4 rounded-t-lg appearance-none outline-none font-medium text-on-surface transition-all"
                 value={selectedLeadId}
                 onChange={(e) => setSelectedLeadId(e.target.value)}
+                disabled={leads.length === 0}
               >
                 {leads.length === 0 ? (
                   <option value="">Chưa có khách hàng (Vui lòng tạo trước)</option>
@@ -118,7 +139,11 @@ const SaleGuru = () => {
           </button>
 
           {/* Results */}
-          {showResults && selectedLead && (
+          {leads.length === 0 ? (
+            <div className="rounded-2xl border border-dashed border-outline-variant/30 bg-surface-container-lowest p-6 text-sm text-on-surface-variant">
+              Chưa có khách hàng nào để phân tích. Hãy thêm lead trước khi dùng Sale Guru.
+            </div>
+          ) : showResults && selectedLead && (
             <div className="pt-6 border-t border-outline-variant/10 space-y-6 animate-in slide-in-from-bottom-4 duration-500">
               <div className="flex items-center justify-between">
                 <h3 className="font-headline text-lg font-bold text-navy">Kịch bản dựa trên "{selectedLead.name}"</h3>

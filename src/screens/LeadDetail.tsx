@@ -1,22 +1,33 @@
 "use client";
 
+import React from "react";
 import { useParams, useRouter } from "next/navigation";
 import { Phone, Mail, Facebook, Pencil, Users, PhoneCall, MailIcon, AlertCircle, Info, Star, PlusCircle } from "lucide-react";
-import { useLeads } from "@/contexts/LeadContext";
+import { useLeadQuery } from "@/hooks/use-leads-query";
+import { formatLeadLastContact, getLeadStatusClass } from "@/lib/leads/presentation";
 
 const LeadDetail = () => {
-  const params = useParams<{ id: string }>();
-  const id = params?.id;
+  const params = useParams<{ id?: string | string[] }>();
+  const id = Array.isArray(params?.id) ? params.id[0] : params?.id ?? "";
   const router = useRouter();
-  const { leads } = useLeads();
-  
-  const lead = leads.find(l => l.id === id);
+  const { data: lead, isPending, isError } = useLeadQuery(id);
 
-  if (!lead) {
+  if (isPending) {
+    return (
+      <div className="flex flex-col items-center justify-center p-20 text-center space-y-4">
+        <h2 className="text-2xl font-bold text-navy">Đang tải khách hàng</h2>
+        <p className="text-secondary mb-6">Dữ liệu đang được lấy từ hệ thống. Vui lòng chờ trong giây lát.</p>
+      </div>
+    );
+  }
+
+  if (isError || !lead) {
     return (
       <div className="flex flex-col items-center justify-center p-20 text-center space-y-4">
           <h2 className="text-2xl font-bold text-navy">Không tìm thấy khách hàng</h2>
-          <p className="text-secondary mb-6">Dữ liệu có thể chưa được lưu hoặc đã bị xóa. Vui lòng quay lại danh sách.</p>
+          <p className="text-secondary mb-6">
+            Dữ liệu có thể chưa được lưu hoặc đã bị xóa. Vui lòng quay lại danh sách.
+          </p>
           <button 
             onClick={() => router.push("/leads")}
             className="px-6 py-2 bg-primary text-white rounded-lg"
@@ -56,7 +67,7 @@ const LeadDetail = () => {
           <section className="col-span-12 lg:col-span-4 space-y-6">
             <div className="bg-surface-container-lowest p-6 rounded-xl custom-shadow relative">
               <div className="absolute top-6 right-6">
-                <span className={`px-3 py-1 rounded-full text-xs font-bold ${lead.statusClass}`}>{lead.status}</span>
+                <span className={`px-3 py-1 rounded-full text-xs font-bold ${getLeadStatusClass(lead.status)}`}>{lead.status}</span>
               </div>
               <div className="flex flex-col items-center text-center mb-8 pt-4">
                 <div className="relative mb-4">
@@ -99,8 +110,10 @@ const LeadDetail = () => {
                   <div className="bg-surface-container-low p-4 rounded-lg">
                     <p className="text-[10px] font-bold text-secondary uppercase tracking-tighter opacity-60 mb-1">Phụ trách</p>
                     <div className="flex items-center gap-2">
-                      <div className={`w-5 h-5 rounded-full ${lead.ownerColor}`} />
-                      <span className="text-sm font-semibold truncate" title={lead.owner}>{lead.owner}</span>
+                      <div className="flex h-5 w-5 items-center justify-center rounded-full bg-surface-container-high text-[9px] font-bold text-navy">
+                        {getInitials(lead.ownerName)}
+                      </div>
+                      <span className="text-sm font-semibold truncate" title={lead.ownerName}>{lead.ownerName}</span>
                     </div>
                   </div>
                 </div>
@@ -147,7 +160,7 @@ const LeadDetail = () => {
               <div className="md:col-span-2 bg-surface-container-lowest p-6 rounded-2xl custom-shadow border-l-4 border-error">
                 <div className="flex items-center gap-3 mb-4">
                   <AlertCircle className="w-5 h-5 text-error" />
-                  <h3 className="font-headline font-bold text-lg">Ghi chú & Pain Points (Dữ liệu AI)</h3>
+                    <h3 className="font-headline font-bold text-lg">Ghi chú & Pain Points (Dữ liệu AI)</h3>
                 </div>
                 <div className="p-4 bg-surface-container-low rounded-xl">
                   <p className="text-sm text-on-surface-variant leading-relaxed whitespace-pre-wrap">
@@ -191,10 +204,10 @@ const LeadDetail = () => {
                   </div>
                   <div className="bg-surface-container-lowest p-5 rounded-xl shadow-sm">
                     <div className="flex justify-between items-start mb-2">
-                      <h4 className="font-bold text-on-surface">Đồng bộ khách hàng vào hệ thống</h4>
-                      <span className="text-xs text-secondary/60">{lead.lastContact || "Gần đây"}</span>
+                    <h4 className="font-bold text-on-surface">Đồng bộ khách hàng vào hệ thống</h4>
+                      <span className="text-xs text-secondary/60">{formatLeadLastContact(lead.lastContactAt)}</span>
                     </div>
-                    <p className="text-sm text-on-surface-variant leading-relaxed mb-3">
+                      <p className="text-sm text-on-surface-variant leading-relaxed mb-3">
                       Khách hàng được cập nhật trực tiếp vào cơ sở dữ liệu hệ thống.
                     </p>
                     <span className="px-2 py-0.5 bg-green-100 text-green-700 text-[10px] font-bold rounded">THÀNH CÔNG</span>

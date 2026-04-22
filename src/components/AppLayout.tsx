@@ -1,9 +1,9 @@
 "use client";
 
-import { ReactNode } from "react";
+import React, { type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { LayoutDashboard, UserSearch, Brain, Settings, PlusCircle, Bell, HelpCircle, Zap } from "lucide-react";
-import { useLeads } from "@/contexts/LeadContext";
+import { useLeadModal } from "@/contexts/LeadContext";
 import AddLeadModal from "./AddLeadModal";
 
 const navItems = [
@@ -22,7 +22,7 @@ const topNavItems = [
 const AppLayout = ({ children }: { children: ReactNode }) => {
   const pathname = usePathname();
   const router = useRouter();
-  const { openModal } = useLeads();
+  const { openModal } = useLeadModal();
 
   return (
     <div className="flex min-h-screen bg-surface text-on-surface">
