@@ -33,6 +33,7 @@ const AddLeadModal = () => {
   const createLeadMutation = useCreateLeadMutation();
   const updateLeadMutation = useUpdateLeadMutation(editingLead?.id ?? "");
   const [formData, setFormData] = useState<LeadFormValues>(defaultFormValues);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   useEffect(() => {
     if (editingLead) {
@@ -44,10 +45,12 @@ const AddLeadModal = () => {
         ownerName: editingLead.ownerName,
         notes: editingLead.notes,
       });
+      setSubmitError(null);
       return;
     }
 
     setFormData(defaultFormValues);
+    setSubmitError(null);
   }, [editingLead, isModalOpen]);
 
   const isPending =
@@ -55,6 +58,7 @@ const AddLeadModal = () => {
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    setSubmitError(null);
 
     try {
       if (editingLead) {
@@ -65,6 +69,7 @@ const AddLeadModal = () => {
 
       closeModal();
     } catch {
+      setSubmitError("Không thể lưu khách hàng. Vui lòng thử lại.");
       // Keep the modal open so the user can correct or retry.
     }
   };
@@ -199,6 +204,10 @@ const AddLeadModal = () => {
               disabled={isPending}
             />
           </div>
+
+          {submitError ? (
+            <p className="text-sm text-red-600">{submitError}</p>
+          ) : null}
 
           <div className="mt-6 flex justify-end gap-3 border-t border-gray-100 pt-4">
             <button
