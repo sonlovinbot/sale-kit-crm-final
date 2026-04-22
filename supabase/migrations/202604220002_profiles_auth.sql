@@ -7,6 +7,15 @@ create table if not exists public.profiles (
   updated_at timestamptz not null default now()
 );
 
+alter table public.profiles enable row level security;
+
+drop policy if exists profiles_self_select on public.profiles;
+create policy profiles_self_select
+on public.profiles
+for select
+to authenticated
+using (id = auth.uid());
+
 drop trigger if exists set_profiles_updated_at on public.profiles;
 create trigger set_profiles_updated_at
 before update on public.profiles

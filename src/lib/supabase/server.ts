@@ -14,8 +14,24 @@ export async function createSupabaseServerClient() {
       getAll() {
         return cookieStore.getAll();
       },
-      setAll() {
-        // Server components cannot write cookies; middleware handles refreshes.
+      setAll(cookies) {
+        // Try to persist refreshed cookies when this store is mutable; server components can ignore failures.
+        try {
+          const mutableCookieStore = cookieStore as typeof cookieStore & {
+            set?: (name: string, value: string) => void;
+            delete?: (name: string) => void;
+          };
+
+          cookies.forEach(({ name, value, options }) => {
+            if (options.maxAge === 0) {
+              mutableCookieStore.delete?.(name);
+            } else {
+              mutableCookieStore.set?.(name, value);
+            }
+          });
+        } catch {
+          // Readonly request cookies from Server Components cannot be mutated.
+        }
       },
     },
   });

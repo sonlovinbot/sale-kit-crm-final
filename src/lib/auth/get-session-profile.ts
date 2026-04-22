@@ -17,10 +17,14 @@ export async function getSessionProfile(): Promise<ProfileRow | null> {
     .from("profiles")
     .select("*")
     .eq("id", user.id)
-    .single();
+    .maybeSingle();
 
   if (error) {
     throw error;
+  }
+
+  if (!profile) {
+    return null;
   }
 
   return profile;

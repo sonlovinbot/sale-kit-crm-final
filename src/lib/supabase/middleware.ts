@@ -6,8 +6,8 @@ import type { Database } from "@/lib/supabase/database.types";
 import { getSupabaseEnv } from "@/lib/supabase/env";
 
 export async function updateSupabaseSession(request: NextRequest) {
-  let response = NextResponse.next({ request });
   const { supabaseUrl, supabaseAnonKey } = getSupabaseEnv();
+  let response = NextResponse.next({ request });
 
   const supabase = createServerClient<Database>(supabaseUrl, supabaseAnonKey, {
     cookies: {
@@ -21,7 +21,11 @@ export async function updateSupabaseSession(request: NextRequest) {
           } else {
             request.cookies.set(name, value);
           }
+        });
 
+        response = NextResponse.next({ request });
+
+        cookies.forEach(({ name, value, options }) => {
           response.cookies.set(name, value, options);
         });
       },
