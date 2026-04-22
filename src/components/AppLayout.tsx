@@ -4,7 +4,10 @@ import React, { type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { LayoutDashboard, UserSearch, Brain, Settings, PlusCircle, Bell, HelpCircle, Zap } from "lucide-react";
 import { useLeadModal } from "@/contexts/LeadContext";
+import type { Database } from "@/lib/supabase/database.types";
 import AddLeadModal from "./AddLeadModal";
+
+type ProfileRow = Database["public"]["Tables"]["profiles"]["Row"];
 
 const navItems = [
   { label: "Dashboard", icon: LayoutDashboard, path: "/dashboard" },
@@ -19,7 +22,20 @@ const topNavItems = [
   { label: "Insights", path: "#" },
 ];
 
-const AppLayout = ({ children }: { children: ReactNode }) => {
+const getRoleLabel = (role: ProfileRow["role"]) => {
+  return role === "leader" ? "Leader" : "Sales";
+};
+
+const getInitials = (fullName: string) => {
+  return fullName
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() ?? "")
+    .join("");
+};
+
+const AppLayout = ({ children, profile }: { children: ReactNode; profile: ProfileRow }) => {
   const pathname = usePathname();
   const router = useRouter();
   const { openModal } = useLeadModal();
@@ -106,11 +122,11 @@ const AppLayout = ({ children }: { children: ReactNode }) => {
             <div className="h-8 w-px bg-outline-variant/20 mx-2" />
             <div className="flex items-center gap-3">
               <div className="text-right hidden sm:block">
-                <p className="text-xs font-bold text-on-surface">Minh Nguyen</p>
-                <p className="text-[10px] text-on-surface-variant">Sales Director</p>
+                <p className="text-xs font-bold text-on-surface">{profile.full_name}</p>
+                <p className="text-[10px] text-on-surface-variant">{getRoleLabel(profile.role)}</p>
               </div>
               <div className="w-10 h-10 rounded-full bg-primary-container flex items-center justify-center text-primary-foreground font-bold text-sm">
-                MN
+                {getInitials(profile.full_name)}
               </div>
             </div>
           </div>
