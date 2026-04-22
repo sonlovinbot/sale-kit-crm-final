@@ -30,7 +30,13 @@ export function formatLeadLastContact(value: string | null) {
     return "Chưa cập nhật";
   }
 
-  return formatDistanceToNowStrict(new Date(value), {
+  const parsedDate = new Date(value);
+
+  if (Number.isNaN(parsedDate.getTime())) {
+    return "Chưa cập nhật";
+  }
+
+  return formatDistanceToNowStrict(parsedDate, {
     addSuffix: true,
     locale: vi,
   });

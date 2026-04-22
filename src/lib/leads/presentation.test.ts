@@ -17,6 +17,10 @@ describe("lead presentation helpers", () => {
     expect(formatLeadLastContact(null)).toBe("Chưa cập nhật");
   });
 
+  it("falls back for malformed timestamps", () => {
+    expect(formatLeadLastContact("not-a-real-date")).toBe("Chưa cập nhật");
+  });
+
   it("keeps the existing demo owners for phase 1 forms", () => {
     expect(PHASE_ONE_OWNER_OPTIONS).toEqual([
       "Lê Thu Thảo",
