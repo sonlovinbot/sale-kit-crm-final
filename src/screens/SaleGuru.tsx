@@ -13,7 +13,16 @@ const SaleGuru = () => {
   const [showResults, setShowResults] = useState(false);
 
   useEffect(() => {
-    if (leads.length > 0 && !selectedLeadId) {
+    if (leads.length === 0) {
+      if (selectedLeadId) {
+        setSelectedLeadId("");
+      }
+      return;
+    }
+
+    const selectedLeadExists = leads.some((lead) => lead.id === selectedLeadId);
+
+    if (!selectedLeadId || !selectedLeadExists) {
       setSelectedLeadId(leads[0].id);
     }
   }, [leads, selectedLeadId]);
