@@ -27,12 +27,14 @@ const getRoleLabel = (role: ProfileRow["role"]) => {
 };
 
 const getInitials = (fullName: string) => {
-  return fullName
+  const initials = fullName
     .split(/\s+/)
     .filter(Boolean)
     .slice(0, 2)
     .map((part) => part[0]?.toUpperCase() ?? "")
     .join("");
+
+  return initials || "?";
 };
 
 const AppLayout = ({ children, profile }: { children: ReactNode; profile: ProfileRow }) => {

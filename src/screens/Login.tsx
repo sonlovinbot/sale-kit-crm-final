@@ -17,21 +17,24 @@ const Login = () => {
     e.preventDefault();
     setIsSubmitting(true);
     setErrorMessage("");
-    const supabase = getSupabaseBrowserClient();
+    try {
+      const supabase = getSupabaseBrowserClient();
+      const { error, data } = await supabase.auth.signInWithPassword({
+        email,
+        password,
+      });
 
-    const { error, data } = await supabase.auth.signInWithPassword({
-      email,
-      password,
-    });
+      if (error || !data.session) {
+        setErrorMessage("Đăng nhập không thành công. Vui lòng kiểm tra email và mật khẩu.");
+        return;
+      }
 
-    if (error || !data.session) {
+      router.replace("/dashboard");
+    } catch {
       setErrorMessage("Đăng nhập không thành công. Vui lòng kiểm tra email và mật khẩu.");
+    } finally {
       setIsSubmitting(false);
-      return;
     }
-
-    router.replace("/dashboard");
-    setIsSubmitting(false);
   };
 
   return (
