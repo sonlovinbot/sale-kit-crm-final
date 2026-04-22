@@ -10,6 +10,8 @@ export type Database = {
           status: string;
           notes: string;
           owner_name: string;
+          owner_id?: string | null;
+          created_by?: string | null;
           last_contact_at: string | null;
           created_at: string;
           updated_at: string;
@@ -22,11 +24,33 @@ export type Database = {
           status: string;
           notes?: string;
           owner_name: string;
+          owner_id?: string | null;
+          created_by?: string | null;
           last_contact_at?: string | null;
           created_at?: string;
           updated_at?: string;
         };
         Update: Partial<Database["public"]["Tables"]["leads"]["Insert"]>;
+        Relationships: [];
+      };
+      profiles: {
+        Row: {
+          id: string;
+          email: string;
+          full_name: string;
+          role: "leader" | "sales";
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id: string;
+          email: string;
+          full_name: string;
+          role?: "leader" | "sales";
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: Partial<Database["public"]["Tables"]["profiles"]["Insert"]>;
         Relationships: [];
       };
     };
