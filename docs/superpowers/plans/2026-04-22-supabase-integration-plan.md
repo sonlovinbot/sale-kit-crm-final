@@ -1861,3 +1861,11 @@ Expected: the app starts on the local Next.js dev server, `/login` signs in with
 git add docs/superpowers/specs/2026-04-22-supabase-integration-design.md docs/superpowers/plans/2026-04-22-supabase-integration-plan.md
 git commit -m "docs: finalize supabase rollout verification notes"
 ```
+
+## Verification Notes
+
+- Phase 1 used the explicit temporary anon RLS policy `phase1_anon_manage_leads`, and the phase 2 migration removes it.
+- The phase 2 ownership migration adds the trigger that syncs `owner_name` from `owner_id` and keeps `created_by` immutable after insert.
+- Accepted follow-up: login still does not preserve the deep-link `next` destination.
+- Residual gap: there are no automated SQL/RLS regression tests yet; those policies were validated by code review and migration review only.
+- Local verification may show a Node engine warning if Node 20 is used while the package requires Node >=22.

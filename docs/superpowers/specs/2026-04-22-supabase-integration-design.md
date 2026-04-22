@@ -278,3 +278,11 @@ The integration is successful when:
 - `leader` can see all leads
 - `sales` can see only their own leads
 - the visible UI remains close to the current product
+
+## Verification Notes
+
+- Phase 1 used the explicit temporary anon RLS policy `phase1_anon_manage_leads`; phase 2 drops that policy in the ownership migration.
+- The phase 2 ownership migration adds a trigger that keeps `owner_name` synced from `owner_id` and preserves `created_by` immutability on updates.
+- Accepted follow-up: login still does not preserve the deep-link `next` destination after redirect.
+- Residual gap: there are no automated SQL/RLS regression tests yet; the policies were verified through code review and migration review only.
+- Local verification may emit a Node engine warning if Node 20 is used against a package requirement of Node >=22.
