@@ -4,8 +4,26 @@ alter table public.leads
 
 do $$
 declare
+  duplicate_owner_names text;
   unmatched_owner_names text;
 begin
+  select string_agg(full_name, ', ' order by full_name)
+  into duplicate_owner_names
+  from (
+    select p.full_name
+    from public.profiles p
+    join public.leads l on l.owner_name = p.full_name
+    where l.owner_id is null
+    group by p.full_name
+    having count(distinct p.id) > 1
+  ) duplicate_profiles;
+
+  if duplicate_owner_names is not null then
+    raise exception
+      'Cannot backfill leads.owner_id; multiple profiles match owner_name: %',
+      duplicate_owner_names;
+  end if;
+
   select string_agg(distinct l.owner_name, ', ' order by l.owner_name)
   into unmatched_owner_names
   from public.leads l
@@ -47,6 +65,44 @@ alter table public.leads
 
 create index if not exists leads_owner_id_idx on public.leads (owner_id);
 create index if not exists leads_created_by_idx on public.leads (created_by);
+
+create or replace function public.sync_lead_ownership_fields()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  profile_full_name text;
+begin
+  select full_name
+  into profile_full_name
+  from public.profiles
+  where id = new.owner_id;
+
+  if profile_full_name is null then
+    raise exception
+      'Cannot save lead; owner_id % does not map to a profile',
+      new.owner_id;
+  end if;
+
+  new.owner_name = profile_full_name;
+
+  if tg_op = 'INSERT' then
+    new.created_by = auth.uid();
+  elsif tg_op = 'UPDATE' then
+    new.created_by = old.created_by;
+  end if;
+
+  return new;
+end;
+$$;
+
+drop trigger if exists sync_lead_ownership_fields on public.leads;
+create trigger sync_lead_ownership_fields
+before insert or update on public.leads
+for each row
+execute function public.sync_lead_ownership_fields();
 
 create or replace function public.current_profile_role()
 returns text
