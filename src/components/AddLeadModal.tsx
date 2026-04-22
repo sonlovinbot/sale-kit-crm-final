@@ -1,40 +1,38 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { X } from "lucide-react";
-import { useLeads } from "@/contexts/LeadContext";
 
-const getStatusClass = (status: string) => {
-  switch (status) {
-    case "Mới": return "bg-tertiary-fixed text-tertiary";
-    case "Đang liên hệ": return "bg-purple-100 text-purple-700";
-    case "Đã báo giá": return "bg-primary-fixed text-primary";
-    case "Đã chốt": return "bg-green-100 text-green-700";
-    case "Thất bại": return "bg-gray-100 text-gray-600";
-    default: return "bg-gray-100 text-gray-600";
-  }
+import { useLeadModal } from "@/contexts/LeadContext";
+import {
+  useCreateLeadMutation,
+  useUpdateLeadMutation,
+} from "@/hooks/use-leads-query";
+import { PHASE_ONE_OWNER_OPTIONS } from "@/lib/leads/presentation";
+import type { LeadFormValues } from "@/lib/leads/types";
+
+const defaultFormValues: LeadFormValues = {
+  name: "",
+  company: "",
+  phone: "",
+  status: "Mới",
+  ownerName: PHASE_ONE_OWNER_OPTIONS[0],
+  notes: "",
 };
 
-const getOwnerColor = (owner: string) => {
-  switch (owner) {
-    case "Lê Thu Thảo": return "bg-primary-fixed-dim";
-    case "Nguyễn Minh": return "bg-secondary-fixed";
-    case "Phạm Lan Anh": return "bg-tertiary-fixed";
-    default: return "bg-primary-fixed-dim";
-  }
-};
+const statusOptions: LeadFormValues["status"][] = [
+  "Mới",
+  "Đang liên hệ",
+  "Đã báo giá",
+  "Đã chốt",
+  "Thất bại",
+];
 
 const AddLeadModal = () => {
-  const { isModalOpen, editingLead, closeModal, addLead, updateLead } = useLeads();
-
-  const [formData, setFormData] = useState({
-    name: "",
-    company: "",
-    phone: "",
-    status: "Mới",
-    owner: "Lê Thu Thảo",
-    notes: ""
-  });
+  const { isModalOpen, editingLead, closeModal } = useLeadModal();
+  const createLeadMutation = useCreateLeadMutation();
+  const updateLeadMutation = useUpdateLeadMutation(editingLead?.id ?? "");
+  const [formData, setFormData] = useState<LeadFormValues>(defaultFormValues);
 
   useEffect(() => {
     if (editingLead) {
@@ -43,94 +41,181 @@ const AddLeadModal = () => {
         company: editingLead.company,
         phone: editingLead.phone,
         status: editingLead.status,
-        owner: editingLead.owner,
-        notes: editingLead.notes || ""
+        ownerName: editingLead.ownerName,
+        notes: editingLead.notes,
       });
-    } else {
-      setFormData({
-        name: "",
-        company: "",
-        phone: "",
-        status: "Mới",
-        owner: "Lê Thu Thảo",
-        notes: ""
-      });
+      return;
     }
+
+    setFormData(defaultFormValues);
   }, [editingLead, isModalOpen]);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const isPending =
+    createLeadMutation.isPending || updateLeadMutation.isPending;
+
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (editingLead) {
-      updateLead(editingLead.id, {
-        ...formData,
-        statusClass: getStatusClass(formData.status),
-        ownerColor: getOwnerColor(formData.owner)
-      });
-    } else {
-      addLead({
-        ...formData,
-        statusClass: getStatusClass(formData.status),
-        ownerColor: getOwnerColor(formData.owner),
-        lastContact: "Vừa xong"
-      });
+
+    try {
+      if (editingLead) {
+        await updateLeadMutation.mutateAsync(formData);
+      } else {
+        await createLeadMutation.mutateAsync(formData);
+      }
+
+      closeModal();
+    } catch {
+      // Keep the modal open so the user can correct or retry.
     }
-    closeModal();
   };
 
   if (!isModalOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-xl shadow-xl w-full max-w-lg overflow-hidden flex flex-col max-h-[90vh]">
-        <div className="flex justify-between items-center p-5 border-b border-gray-100 shrink-0">
-          <h3 className="font-bold text-lg">{editingLead ? "Sửa thông tin khách hàng" : "Thêm khách hàng mới"}</h3>
-          <button onClick={closeModal} className="text-gray-400 hover:text-gray-600">
-            <X className="w-5 h-5" />
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+      <div className="flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-xl bg-white shadow-xl">
+        <div className="flex shrink-0 items-center justify-between border-b border-gray-100 p-5">
+          <h3 className="text-lg font-bold">
+            {editingLead ? "Sửa thông tin khách hàng" : "Thêm khách hàng mới"}
+          </h3>
+          <button
+            onClick={closeModal}
+            className="text-gray-400 hover:text-gray-600"
+            type="button"
+          >
+            <X className="h-5 w-5" />
           </button>
         </div>
-        <form onSubmit={handleSubmit} className="p-5 flex-1 overflow-y-auto space-y-4">
+        <form
+          onSubmit={handleSubmit}
+          className="flex-1 space-y-4 overflow-y-auto p-5"
+        >
           <div className="grid grid-cols-2 gap-4">
             <div className="col-span-2">
-              <label className="block text-sm font-medium mb-1">Tên khách hàng *</label>
-              <input required type="text" className="w-full border border-gray-200 rounded-lg p-2.5 focus:outline-none focus:ring-2 focus:ring-primary/50" value={formData.name} onChange={e => setFormData({...formData, name: e.target.value})} placeholder="Nguyễn Văn A" />
+              <label className="mb-1 block text-sm font-medium">
+                Tên khách hàng *
+              </label>
+              <input
+                required
+                type="text"
+                className="w-full rounded-lg border border-gray-200 p-2.5 focus:outline-none focus:ring-2 focus:ring-primary/50"
+                value={formData.name}
+                onChange={(e) =>
+                  setFormData({ ...formData, name: e.target.value })
+                }
+                placeholder="Nguyễn Văn A"
+                disabled={isPending}
+              />
             </div>
             <div className="col-span-2 md:col-span-1">
-              <label className="block text-sm font-medium mb-1">Công ty</label>
-              <input type="text" className="w-full border border-gray-200 rounded-lg p-2.5 focus:outline-none focus:ring-2 focus:ring-primary/50" value={formData.company} onChange={e => setFormData({...formData, company: e.target.value})} placeholder="Tên công ty" />
+              <label className="mb-1 block text-sm font-medium">Công ty</label>
+              <input
+                type="text"
+                className="w-full rounded-lg border border-gray-200 p-2.5 focus:outline-none focus:ring-2 focus:ring-primary/50"
+                value={formData.company}
+                onChange={(e) =>
+                  setFormData({ ...formData, company: e.target.value })
+                }
+                placeholder="Tên công ty"
+                disabled={isPending}
+              />
             </div>
             <div className="col-span-2 md:col-span-1">
-              <label className="block text-sm font-medium mb-1">Số điện thoại *</label>
-              <input required type="text" className="w-full border border-gray-200 rounded-lg p-2.5 focus:outline-none focus:ring-2 focus:ring-primary/50" value={formData.phone} onChange={e => setFormData({...formData, phone: e.target.value})} placeholder="090 123 4567" />
+              <label className="mb-1 block text-sm font-medium">
+                Số điện thoại *
+              </label>
+              <input
+                required
+                type="text"
+                className="w-full rounded-lg border border-gray-200 p-2.5 focus:outline-none focus:ring-2 focus:ring-primary/50"
+                value={formData.phone}
+                onChange={(e) =>
+                  setFormData({ ...formData, phone: e.target.value })
+                }
+                placeholder="090 123 4567"
+                disabled={isPending}
+              />
             </div>
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium mb-1">Trạng thái</label>
-              <select className="w-full border border-gray-200 rounded-lg p-2.5 focus:outline-none focus:ring-2 focus:ring-primary/50 bg-white" value={formData.status} onChange={e => setFormData({...formData, status: e.target.value})}>
-                <option>Mới</option>
-                <option>Đang liên hệ</option>
-                <option>Đã báo giá</option>
-                <option>Đã chốt</option>
-                <option>Thất bại</option>
+              <label className="mb-1 block text-sm font-medium">
+                Trạng thái
+              </label>
+              <select
+                className="w-full rounded-lg border border-gray-200 bg-white p-2.5 focus:outline-none focus:ring-2 focus:ring-primary/50"
+                value={formData.status}
+                onChange={(e) =>
+                  setFormData({
+                    ...formData,
+                    status: e.target.value as LeadFormValues["status"],
+                  })
+                }
+                disabled={isPending}
+              >
+                {statusOptions.map((status) => (
+                  <option key={status} value={status}>
+                    {status}
+                  </option>
+                ))}
               </select>
             </div>
             <div>
-              <label className="block text-sm font-medium mb-1">Người phụ trách</label>
-              <select className="w-full border border-gray-200 rounded-lg p-2.5 focus:outline-none focus:ring-2 focus:ring-primary/50 bg-white" value={formData.owner} onChange={e => setFormData({...formData, owner: e.target.value})}>
-                <option>Lê Thu Thảo</option>
-                <option>Nguyễn Minh</option>
-                <option>Phạm Lan Anh</option>
+              <label className="mb-1 block text-sm font-medium">
+                Người phụ trách
+              </label>
+              <select
+                className="w-full rounded-lg border border-gray-200 bg-white p-2.5 focus:outline-none focus:ring-2 focus:ring-primary/50"
+                value={formData.ownerName}
+                onChange={(e) =>
+                  setFormData({ ...formData, ownerName: e.target.value })
+                }
+                disabled={isPending}
+              >
+                {PHASE_ONE_OWNER_OPTIONS.map((ownerName) => (
+                  <option key={ownerName} value={ownerName}>
+                    {ownerName}
+                  </option>
+                ))}
               </select>
             </div>
           </div>
           <div className="pt-2">
-            <label className="block text-sm font-medium mb-1">Ghi chú (Note) * <span className="text-xs text-secondary italic font-normal">Dữ liệu quan trọng cho AI phân tích</span></label>
-            <textarea required rows={3} className="w-full border border-gray-200 rounded-lg p-2.5 outline-none focus:ring-2 focus:ring-primary/50" value={formData.notes || ""} onChange={e => setFormData({...formData, notes: e.target.value})} placeholder="Mô tả nhu cầu, vấn đề (pain points), mức ngân sách dự kiến..." />
+            <label className="mb-1 block text-sm font-medium">
+              Ghi chú (Note) *{" "}
+              <span className="text-xs font-normal italic text-secondary">
+                Dữ liệu quan trọng cho AI phân tích
+              </span>
+            </label>
+            <textarea
+              required
+              rows={3}
+              className="w-full rounded-lg border border-gray-200 p-2.5 outline-none focus:ring-2 focus:ring-primary/50"
+              value={formData.notes}
+              onChange={(e) =>
+                setFormData({ ...formData, notes: e.target.value })
+              }
+              placeholder="Mô tả nhu cầu, vấn đề (pain points), mức ngân sách dự kiến..."
+              disabled={isPending}
+            />
           </div>
 
-          <div className="flex justify-end gap-3 mt-6 pt-4 border-t border-gray-100">
-            <button type="button" onClick={closeModal} className="px-4 py-2 border border-gray-200 rounded-lg text-sm font-medium hover:bg-gray-50 transition-colors">Hủy</button>
-            <button type="submit" className="px-4 py-2 bg-primary text-white rounded-lg text-sm font-bold hover:bg-primary/90 transition-colors">Lưu lại</button>
+          <div className="mt-6 flex justify-end gap-3 border-t border-gray-100 pt-4">
+            <button
+              type="button"
+              onClick={closeModal}
+              className="rounded-lg border border-gray-200 px-4 py-2 text-sm font-medium transition-colors hover:bg-gray-50"
+              disabled={isPending}
+            >
+              Hủy
+            </button>
+            <button
+              type="submit"
+              className="rounded-lg bg-primary px-4 py-2 text-sm font-bold text-white transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-60"
+              disabled={isPending}
+            >
+              {isPending ? "Đang lưu..." : "Lưu lại"}
+            </button>
           </div>
         </form>
       </div>
