@@ -41,6 +41,7 @@ export function mapLeadRowToLead(row: LeadRow): Lead {
     phone: row.phone,
     status: row.status,
     notes: row.notes,
+    ownerId: row.owner_id,
     ownerName: row.owner_name,
     lastContactAt: row.last_contact_at,
     createdAt: row.created_at,
@@ -55,6 +56,7 @@ export function toLeadInsertPayload(values: LeadFormValues): LeadInsertPayload {
     phone: values.phone,
     status: values.status,
     notes: values.notes,
+    owner_id: values.ownerId,
     owner_name: values.ownerName,
     last_contact_at: new Date().toISOString(),
   };
@@ -67,6 +69,7 @@ export function toLeadUpdatePayload(values: LeadFormValues): LeadUpdatePayload {
     phone: values.phone,
     status: values.status,
     notes: values.notes,
+    owner_id: values.ownerId,
     owner_name: values.ownerName,
     last_contact_at: new Date().toISOString(),
   };

@@ -15,6 +15,7 @@ function LeadModalProbe() {
     phone: "0901234567",
     status: "Đang liên hệ",
     notes: "Warm intro",
+    ownerId: "profile_1",
     ownerName: "Lê Thu Thảo",
     lastContactAt: null,
     createdAt: "2026-04-20T09:00:00.000Z",

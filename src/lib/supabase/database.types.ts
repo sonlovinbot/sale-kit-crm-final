@@ -9,8 +9,10 @@ export type Database = {
           phone: string;
           status: string;
           notes: string;
+          owner_id: string;
           owner_name: string;
           last_contact_at: string | null;
+          created_by: string;
           created_at: string;
           updated_at: string;
         };
@@ -21,8 +23,10 @@ export type Database = {
           phone: string;
           status: string;
           notes?: string;
+          owner_id: string;
           owner_name: string;
           last_contact_at?: string | null;
+          created_by?: string;
           created_at?: string;
           updated_at?: string;
         };

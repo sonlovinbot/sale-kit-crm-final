@@ -8,17 +8,19 @@ import {
   useCreateLeadMutation,
   useUpdateLeadMutation,
 } from "@/hooks/use-leads-query";
-import { PHASE_ONE_OWNER_OPTIONS } from "@/lib/leads/presentation";
+import { useProfilesQuery } from "@/hooks/use-profiles-query";
 import type { LeadFormValues } from "@/lib/leads/types";
+import { toOwnerOptions, type ProfileRow } from "@/lib/profiles/api";
 
-const defaultFormValues: LeadFormValues = {
+const createDefaultFormValues = (profile: ProfileRow): LeadFormValues => ({
   name: "",
   company: "",
   phone: "",
   status: "Mới",
-  ownerName: PHASE_ONE_OWNER_OPTIONS[0],
+  ownerId: profile.id,
+  ownerName: profile.full_name,
   notes: "",
-};
+});
 
 const statusOptions: LeadFormValues["status"][] = [
   "Mới",
@@ -28,12 +30,31 @@ const statusOptions: LeadFormValues["status"][] = [
   "Thất bại",
 ];
 
-const AddLeadModal = () => {
+const AddLeadModal = ({ profile }: { profile: ProfileRow }) => {
   const { isModalOpen, editingLead, closeModal } = useLeadModal();
+  const { data: profiles = [], isPending: isProfilesPending } =
+    useProfilesQuery();
   const createLeadMutation = useCreateLeadMutation();
   const updateLeadMutation = useUpdateLeadMutation(editingLead?.id ?? "");
-  const [formData, setFormData] = useState<LeadFormValues>(defaultFormValues);
+  const [formData, setFormData] = useState<LeadFormValues>(() =>
+    createDefaultFormValues(profile),
+  );
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const canChooseOwner = profile.role === "leader";
+  const fetchedOwnerOptions = toOwnerOptions(profiles);
+  const baseOwnerOptions = canChooseOwner
+    ? fetchedOwnerOptions.length > 0
+      ? fetchedOwnerOptions
+      : [{ label: profile.full_name, value: profile.id }]
+    : [{ label: profile.full_name, value: profile.id }];
+  const ownerOptions =
+    editingLead?.ownerId &&
+    !baseOwnerOptions.some((option) => option.value === editingLead.ownerId)
+      ? [
+          ...baseOwnerOptions,
+          { label: editingLead.ownerName, value: editingLead.ownerId },
+        ]
+      : baseOwnerOptions;
 
   useEffect(() => {
     if (editingLead) {
@@ -42,6 +63,7 @@ const AddLeadModal = () => {
         company: editingLead.company,
         phone: editingLead.phone,
         status: editingLead.status,
+        ownerId: editingLead.ownerId ?? profile.id,
         ownerName: editingLead.ownerName,
         notes: editingLead.notes,
       });
@@ -49,9 +71,9 @@ const AddLeadModal = () => {
       return;
     }
 
-    setFormData(defaultFormValues);
+    setFormData(createDefaultFormValues(profile));
     setSubmitError(null);
-  }, [editingLead, isModalOpen]);
+  }, [editingLead, isModalOpen, profile]);
 
   const isPending =
     createLeadMutation.isPending || updateLeadMutation.isPending;
@@ -171,15 +193,23 @@ const AddLeadModal = () => {
               </label>
               <select
                 className="w-full rounded-lg border border-gray-200 bg-white p-2.5 focus:outline-none focus:ring-2 focus:ring-primary/50"
-                value={formData.ownerName}
-                onChange={(e) =>
-                  setFormData({ ...formData, ownerName: e.target.value })
-                }
-                disabled={isPending}
+                value={formData.ownerId}
+                onChange={(e) => {
+                  const owner = ownerOptions.find(
+                    (option) => option.value === e.target.value,
+                  );
+
+                  setFormData({
+                    ...formData,
+                    ownerId: e.target.value,
+                    ownerName: owner?.label ?? formData.ownerName,
+                  });
+                }}
+                disabled={isPending || isProfilesPending || !canChooseOwner}
               >
-                {PHASE_ONE_OWNER_OPTIONS.map((ownerName) => (
-                  <option key={ownerName} value={ownerName}>
-                    {ownerName}
+                {ownerOptions.map((owner) => (
+                  <option key={owner.value} value={owner.value}>
+                    {owner.label}
                   </option>
                 ))}
               </select>

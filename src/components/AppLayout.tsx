@@ -138,7 +138,7 @@ const AppLayout = ({ children, profile }: { children: ReactNode; profile: Profil
         <main className="p-6 md:p-10 flex-1">{children}</main>
       </div>
 
-      <AddLeadModal />
+      <AddLeadModal profile={profile} />
     </div>
   );
 };

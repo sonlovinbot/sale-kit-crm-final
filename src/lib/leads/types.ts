@@ -12,6 +12,7 @@ export type Lead = {
   phone: string;
   status: LeadStatus;
   notes: string;
+  ownerId: string | null;
   ownerName: string;
   lastContactAt: string | null;
   createdAt: string;
@@ -24,5 +25,6 @@ export type LeadFormValues = {
   phone: string;
   status: LeadStatus;
   notes: string;
+  ownerId: string;
   ownerName: string;
 };
