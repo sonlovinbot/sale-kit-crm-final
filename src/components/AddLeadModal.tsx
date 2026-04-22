@@ -63,7 +63,7 @@ const AddLeadModal = ({ profile }: { profile: ProfileRow }) => {
         company: editingLead.company,
         phone: editingLead.phone,
         status: editingLead.status,
-        ownerId: editingLead.ownerId ?? profile.id,
+        ownerId: editingLead.ownerId,
         ownerName: editingLead.ownerName,
         notes: editingLead.notes,
       });

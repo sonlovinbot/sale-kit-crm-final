@@ -12,7 +12,7 @@ export type Lead = {
   phone: string;
   status: LeadStatus;
   notes: string;
-  ownerId: string | null;
+  ownerId: string;
   ownerName: string;
   lastContactAt: string | null;
   createdAt: string;
