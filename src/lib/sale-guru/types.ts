@@ -51,3 +51,16 @@ export type SaleGuruPrompt = {
   system: string;
   user: string;
 };
+
+export type SaleGuruGeneration = {
+  id: string;
+  leadId: string;
+  stage: SaleGuruStage;
+  promptVersion: string;
+  inputSnapshot: SaleGuruInputSnapshot;
+  outputScript: SaleGuruScript;
+  model: string;
+  provider: string;
+  createdBy: string;
+  createdAt: string;
+};

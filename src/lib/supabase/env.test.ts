@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { getSupabaseEnv } from "@/lib/supabase/env";
+import { getOpenRouterEnv, getSupabaseEnv } from "@/lib/supabase/env";
 
 describe("getSupabaseEnv", () => {
   afterEach(() => {
@@ -22,7 +22,17 @@ describe("getSupabaseEnv", () => {
     vi.stubEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY", "anon-key");
 
     expect(() => getSupabaseEnv()).toThrow(
-      "Missing required Supabase env var: NEXT_PUBLIC_SUPABASE_URL",
+      "Missing required env var: NEXT_PUBLIC_SUPABASE_URL",
     );
+  });
+
+  it("returns the configured OpenRouter env", () => {
+    vi.stubEnv("OPENROUTER_API_KEY", "or-key");
+    vi.stubEnv("OPENROUTER_MODEL", "openai/gpt-5-mini");
+
+    expect(getOpenRouterEnv()).toEqual({
+      openRouterApiKey: "or-key",
+      openRouterModel: "openai/gpt-5-mini",
+    });
   });
 });
