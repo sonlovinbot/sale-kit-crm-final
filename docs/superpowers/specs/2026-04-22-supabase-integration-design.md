@@ -283,6 +283,7 @@ The integration is successful when:
 
 - Phase 1 used the explicit temporary anon RLS policy `phase1_anon_manage_leads`; phase 2 drops that policy in the ownership migration.
 - The phase 2 ownership migration adds a trigger that keeps `owner_name` synced from `owner_id` and preserves `created_by` immutability on updates.
+- `202604230001_admin_bootstrap.sql` adds `promote_user_to_leader(email)` as a safe bootstrap helper. Create the Supabase Auth user first, then promote that profile to `leader`; do not store default admin passwords in migrations.
 - Accepted follow-up: login still does not preserve the deep-link `next` destination after redirect.
 - Residual gap: there are no automated SQL/RLS regression tests yet; the policies were verified through code review and migration review only.
 - Local verification may emit a Node engine warning if Node 20 is used against a package requirement of Node >=22.

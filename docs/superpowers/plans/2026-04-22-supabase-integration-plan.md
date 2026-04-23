@@ -1866,6 +1866,7 @@ git commit -m "docs: finalize supabase rollout verification notes"
 
 - Phase 1 used the explicit temporary anon RLS policy `phase1_anon_manage_leads`, and the phase 2 migration removes it.
 - The phase 2 ownership migration adds the trigger that syncs `owner_name` from `owner_id` and keeps `created_by` immutable after insert.
+- The admin bootstrap migration adds `public.promote_user_to_leader(email)`. Apply migrations with `npx supabase db push`, create the Auth user in Supabase, then run `select public.promote_user_to_leader('admin@example.com');`.
 - Accepted follow-up: login still does not preserve the deep-link `next` destination.
 - Residual gap: there are no automated SQL/RLS regression tests yet; those policies were validated by code review and migration review only.
 - Local verification may show a Node engine warning if Node 20 is used while the package requires Node >=22.
