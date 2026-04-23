@@ -1,5 +1,3 @@
-import "server-only";
-
 import { getOpenRouterEnv } from "@/lib/supabase/env";
 import { saleGuruScriptSchema } from "@/lib/sale-guru/schema";
 import type { SaleGuruPrompt, SaleGuruScript } from "@/lib/sale-guru/types";
@@ -13,8 +11,18 @@ type OpenRouterResponse = {
   }>;
 };
 
+export class SaleGuruOutputFormatError extends Error {}
+
 function parseModelOutput(content: string): SaleGuruScript {
-  return saleGuruScriptSchema.parse(JSON.parse(content)) as SaleGuruScript;
+  try {
+    return saleGuruScriptSchema.parse(JSON.parse(content)) as SaleGuruScript;
+  } catch (error) {
+    throw new SaleGuruOutputFormatError(
+      error instanceof Error
+        ? error.message
+        : "OpenRouter returned malformed script output",
+    );
+  }
 }
 
 export async function generateSaleGuruScript(prompt: SaleGuruPrompt) {
