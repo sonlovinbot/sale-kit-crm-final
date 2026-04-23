@@ -52,3 +52,31 @@ export async function listSaleGuruGenerationsByLead(leadId: string) {
 
   return (data ?? []).map(mapGenerationRowToGeneration);
 }
+
+export async function requestSaleGuruGeneration(input: {
+  leadId: string;
+  stage: SaleGuruStage;
+}) {
+  const response = await fetch("/api/sale-guru/generate", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(input),
+  });
+
+  const payload = (await response.json()) as {
+    generation?: SaleGuruGeneration;
+    message?: string;
+  };
+
+  if (!response.ok) {
+    throw new Error(payload.message ?? "Không sinh được kịch bản");
+  }
+
+  if (!payload.generation) {
+    throw new Error("Route không trả về generation hợp lệ");
+  }
+
+  return payload.generation;
+}
