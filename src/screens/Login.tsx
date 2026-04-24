@@ -1,18 +1,40 @@
 "use client";
 
-import { useState } from "react";
+import React, { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { Eye, EyeOff, Mail, Lock, ArrowRight, Shield, Lock as LockIcon, Zap } from "lucide-react";
+import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
 
 const Login = () => {
   const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    router.push("/dashboard");
+    setIsSubmitting(true);
+    setErrorMessage("");
+    try {
+      const supabase = getSupabaseBrowserClient();
+      const { error, data } = await supabase.auth.signInWithPassword({
+        email,
+        password,
+      });
+
+      if (error || !data.session) {
+        setErrorMessage("Đăng nhập không thành công. Vui lòng kiểm tra email và mật khẩu.");
+        return;
+      }
+
+      router.replace("/dashboard");
+    } catch {
+      setErrorMessage("Đăng nhập không thành công. Vui lòng kiểm tra email và mật khẩu.");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -95,13 +117,20 @@ const Login = () => {
                 </div>
               </div>
 
+              {errorMessage ? (
+                <p className="rounded-lg border border-error/20 bg-error/10 px-4 py-3 text-sm font-medium text-error" role="alert">
+                  {errorMessage}
+                </p>
+              ) : null}
+
               {/* Submit */}
               <div className="pt-4">
                 <button
                   type="submit"
-                  className="signature-gradient w-full py-4 rounded-lg text-primary-foreground font-headline font-bold text-base shadow-[0_4px_12px_rgba(232,119,34,0.3)] hover:shadow-[0_8px_20px_rgba(232,119,34,0.4)] active:scale-[0.98] transition-all flex items-center justify-center gap-2"
+                  disabled={isSubmitting}
+                  className="signature-gradient w-full py-4 rounded-lg text-primary-foreground font-headline font-bold text-base shadow-[0_4px_12px_rgba(232,119,34,0.3)] hover:shadow-[0_8px_20px_rgba(232,119,34,0.4)] active:scale-[0.98] transition-all flex items-center justify-center gap-2 disabled:cursor-not-allowed disabled:opacity-70"
                 >
-                  <span>Sign in</span>
+                  <span>{isSubmitting ? "Signing in..." : "Sign in"}</span>
                   <ArrowRight className="w-5 h-5" />
                 </button>
               </div>

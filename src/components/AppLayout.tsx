@@ -1,10 +1,14 @@
 "use client";
 
-import { ReactNode } from "react";
+import React, { type ReactNode, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { LayoutDashboard, UserSearch, Brain, Settings, PlusCircle, Bell, HelpCircle, Zap } from "lucide-react";
-import { useLeads } from "@/contexts/LeadContext";
+import { LayoutDashboard, UserSearch, Brain, Settings, PlusCircle, Bell, HelpCircle, Zap, LogOut } from "lucide-react";
+import { useLeadModal } from "@/contexts/LeadContext";
+import type { Database } from "@/lib/supabase/database.types";
+import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
 import AddLeadModal from "./AddLeadModal";
+
+type ProfileRow = Database["public"]["Tables"]["profiles"]["Row"];
 
 const navItems = [
   { label: "Dashboard", icon: LayoutDashboard, path: "/dashboard" },
@@ -19,10 +23,40 @@ const topNavItems = [
   { label: "Insights", path: "#" },
 ];
 
-const AppLayout = ({ children }: { children: ReactNode }) => {
+const getRoleLabel = (role: ProfileRow["role"]) => {
+  return role === "leader" ? "Leader" : "Sales";
+};
+
+const getInitials = (fullName: string) => {
+  const initials = fullName
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() ?? "")
+    .join("");
+
+  return initials || "?";
+};
+
+const AppLayout = ({ children, profile }: { children: ReactNode; profile: ProfileRow }) => {
   const pathname = usePathname();
   const router = useRouter();
-  const { openModal } = useLeads();
+  const { openModal } = useLeadModal();
+  const [isSigningOut, setIsSigningOut] = useState(false);
+
+  const handleSignOut = async () => {
+    setIsSigningOut(true);
+
+    const supabase = getSupabaseBrowserClient();
+    const { error } = await supabase.auth.signOut();
+
+    if (error) {
+      setIsSigningOut(false);
+      return;
+    }
+
+    router.replace("/login");
+  };
 
   return (
     <div className="flex min-h-screen bg-surface text-on-surface">
@@ -106,12 +140,21 @@ const AppLayout = ({ children }: { children: ReactNode }) => {
             <div className="h-8 w-px bg-outline-variant/20 mx-2" />
             <div className="flex items-center gap-3">
               <div className="text-right hidden sm:block">
-                <p className="text-xs font-bold text-on-surface">Minh Nguyen</p>
-                <p className="text-[10px] text-on-surface-variant">Sales Director</p>
+                <p className="text-xs font-bold text-on-surface">{profile.full_name}</p>
+                <p className="text-[10px] text-on-surface-variant">{getRoleLabel(profile.role)}</p>
               </div>
               <div className="w-10 h-10 rounded-full bg-primary-container flex items-center justify-center text-primary-foreground font-bold text-sm">
-                MN
+                {getInitials(profile.full_name)}
               </div>
+              <button
+                type="button"
+                onClick={handleSignOut}
+                disabled={isSigningOut}
+                aria-label="Đăng xuất"
+                className="p-2 text-on-surface-variant hover:text-error hover:bg-error/10 transition-colors rounded-full disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                <LogOut className="w-5 h-5" />
+              </button>
             </div>
           </div>
         </header>
@@ -120,7 +163,7 @@ const AppLayout = ({ children }: { children: ReactNode }) => {
         <main className="p-6 md:p-10 flex-1">{children}</main>
       </div>
 
-      <AddLeadModal />
+      <AddLeadModal profile={profile} />
     </div>
   );
 };

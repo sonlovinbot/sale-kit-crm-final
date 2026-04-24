@@ -1,6 +1,15 @@
 import type { ReactNode } from "react";
-import AppLayout from "@/components/AppLayout";
+import { redirect } from "next/navigation";
 
-export default function AppGroupLayout({ children }: { children: ReactNode }) {
-  return <AppLayout>{children}</AppLayout>;
+import AppLayout from "@/components/AppLayout";
+import { getSessionProfile } from "@/lib/auth/get-session-profile";
+
+export default async function AppGroupLayout({ children }: { children: ReactNode }) {
+  const profile = await getSessionProfile();
+
+  if (!profile) {
+    redirect("/login");
+  }
+
+  return <AppLayout profile={profile}>{children}</AppLayout>;
 }

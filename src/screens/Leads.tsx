@@ -1,16 +1,35 @@
 "use client";
 
+import React from "react";
 import { useRouter } from "next/navigation";
 import { Search, UserPlus, Filter, Pencil, Trash2 } from "lucide-react";
-import { useLeads } from "@/contexts/LeadContext";
+import { useDeleteLeadMutation, useLeadsQuery } from "@/hooks/use-leads-query";
+import { useLeadModal } from "@/contexts/LeadContext";
+import { formatLeadLastContact, getLeadStatusClass } from "@/lib/leads/presentation";
+
+function getOwnerInitials(ownerName: string) {
+  const parts = ownerName.trim().split(/\s+/).filter(Boolean);
+
+  if (parts.length === 0) {
+    return "??";
+  }
+
+  if (parts.length === 1) {
+    return parts[0].slice(0, 2).toUpperCase();
+  }
+
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+}
 
 const Leads = () => {
   const router = useRouter();
-  const { leads, deleteLead, openModal } = useLeads();
+  const { data: leads = [], isPending, isError, error } = useLeadsQuery();
+  const deleteLeadMutation = useDeleteLeadMutation();
+  const { openModal } = useLeadModal();
 
   const handleDelete = (id: string) => {
     if (window.confirm("Bạn có chắc muốn xóa khách hàng này?")) {
-      deleteLead(id);
+      deleteLeadMutation.mutate(id);
     }
   };
 
@@ -88,37 +107,51 @@ const Leads = () => {
                 </tr>
               </thead>
               <tbody className="text-sm">
-                {leads.length === 0 ? (
+                {isPending ? (
+                  <tr>
+                    <td colSpan={7} className="py-8 text-center text-on-surface-variant">Đang tải danh sách khách hàng...</td>
+                  </tr>
+                ) : isError ? (
+                  <tr>
+                    <td colSpan={7} className="py-8 text-center text-red-600">
+                      {(error as Error)?.message || "Không tải được danh sách khách hàng."}
+                    </td>
+                  </tr>
+                ) : leads.length === 0 ? (
                   <tr>
                     <td colSpan={7} className="py-8 text-center text-on-surface-variant">Chưa có khách hàng nào.</td>
                   </tr>
-                ) : leads.map((lead) => (
-                  <tr key={lead.id} className="hover:bg-surface-container-low transition-colors group border-b border-surface-container">
-                    <td className="py-4 px-4 font-semibold text-navy cursor-pointer hover:underline" onClick={() => router.push(`/leads/${lead.id}`)}>{lead.name}</td>
-                    <td className="py-4 px-4 text-on-surface-variant">{lead.company}</td>
-                    <td className="py-4 px-4 font-mono text-outline">{lead.phone}</td>
-                    <td className="py-4 px-4">
-                      <span className={`px-3 py-1 rounded-full text-[11px] font-bold ${lead.statusClass}`}>{lead.status}</span>
-                    </td>
-                    <td className="py-4 px-4">
-                      <div className="flex items-center gap-2">
-                        <div className={`w-6 h-6 rounded-full ${lead.ownerColor}`} />
-                        <span>{lead.owner}</span>
-                      </div>
-                    </td>
-                    <td className="py-4 px-4 text-outline italic">{lead.lastContact}</td>
-                    <td className="py-4 px-4">
-                      <div className="flex justify-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                        <button onClick={() => openModal(lead)} className="p-1.5 hover:bg-surface-container-lowest rounded shadow-sm text-primary">
-                          <Pencil className="w-4 h-4" />
-                        </button>
-                        <button onClick={() => handleDelete(lead.id)} className="p-1.5 hover:bg-surface-container-lowest rounded shadow-sm text-red-500">
-                          <Trash2 className="w-4 h-4" />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
+                ) : (
+                  leads.map((lead) => (
+                    <tr key={lead.id} className="hover:bg-surface-container-low transition-colors group border-b border-surface-container">
+                      <td className="py-4 px-4 font-semibold text-navy cursor-pointer hover:underline" onClick={() => router.push(`/leads/${lead.id}`)}>{lead.name}</td>
+                      <td className="py-4 px-4 text-on-surface-variant">{lead.company}</td>
+                      <td className="py-4 px-4 font-mono text-outline">{lead.phone}</td>
+                      <td className="py-4 px-4">
+                        <span className={`px-3 py-1 rounded-full text-[11px] font-bold ${getLeadStatusClass(lead.status)}`}>{lead.status}</span>
+                      </td>
+                      <td className="py-4 px-4">
+                        <div className="flex items-center gap-2">
+                          <div className="flex h-6 w-6 items-center justify-center rounded-full bg-surface-container-high text-[10px] font-bold text-navy">
+                            {getOwnerInitials(lead.ownerName)}
+                          </div>
+                          <span>{lead.ownerName}</span>
+                        </div>
+                      </td>
+                      <td className="py-4 px-4 text-outline italic">{formatLeadLastContact(lead.lastContactAt)}</td>
+                      <td className="py-4 px-4">
+                        <div className="flex justify-center gap-2 opacity-0 transition-opacity group-hover:opacity-100">
+                          <button onClick={() => openModal(lead)} className="p-1.5 rounded shadow-sm text-primary hover:bg-surface-container-lowest">
+                            <Pencil className="w-4 h-4" />
+                          </button>
+                          <button onClick={() => handleDelete(lead.id)} className="p-1.5 rounded shadow-sm text-red-500 hover:bg-surface-container-lowest">
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))
+                )}
               </tbody>
             </table>
           </div>
