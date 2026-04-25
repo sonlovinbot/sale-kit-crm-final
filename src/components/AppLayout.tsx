@@ -2,7 +2,7 @@
 
 import React, { type ReactNode, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { LayoutDashboard, UserSearch, Brain, Settings, PlusCircle, Bell, HelpCircle, Zap, LogOut } from "lucide-react";
+import { LayoutDashboard, UserSearch, Brain, PlusCircle, Bell, HelpCircle, Zap, LogOut } from "lucide-react";
 import { useLeadModal } from "@/contexts/LeadContext";
 import { ProfileProvider } from "@/contexts/ProfileContext";
 import type { Database } from "@/lib/supabase/database.types";
@@ -15,7 +15,6 @@ const navItems = [
   { label: "Dashboard", icon: LayoutDashboard, path: "/dashboard" },
   { label: "Lead", icon: UserSearch, path: "/leads" },
   { label: "Sale Guru AI", icon: Brain, path: "/sale-guru" },
-  { label: "Cài đặt", icon: Settings, path: "#" },
 ];
 
 const topNavItems = [
