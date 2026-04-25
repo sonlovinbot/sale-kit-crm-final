@@ -188,7 +188,7 @@ const AddLeadModal = ({ profile }: { profile: ProfileRow }) => {
                 onChange={(e) =>
                   setFormData({ ...formData, source: e.target.value })
                 }
-                placeholder="Facebook, Website, Referral..."
+                placeholder="Facebook, Website, Giới thiệu..."
                 disabled={isPending}
               />
             </div>
@@ -298,7 +298,7 @@ const AddLeadModal = ({ profile }: { profile: ProfileRow }) => {
           </div>
           <div className="pt-2">
             <label className="mb-1 block text-sm font-medium">
-              Ghi chú nội bộ (Note){" "}
+              Ghi chú nội bộ{" "}
               <span className="text-xs font-normal italic text-secondary">
                 Dữ liệu quan trọng cho AI phân tích
               </span>

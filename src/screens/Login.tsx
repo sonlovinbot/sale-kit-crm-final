@@ -141,7 +141,7 @@ const Login = () => {
               </div>
               <span className="font-headline text-3xl font-black tracking-tight text-navy">SaleKit</span>
             </div>
-            <p className="font-headline text-on-surface-variant/70 text-sm font-medium tracking-wide">Sales made simpler</p>
+            <p className="font-headline text-on-surface-variant/70 text-sm font-medium tracking-wide">Quản lý sales gọn hơn</p>
           </div>
 
           {/* Form */}
@@ -191,7 +191,7 @@ const Login = () => {
                 }`}
                 onClick={() => switchAuthMode("signin")}
               >
-                Sign in
+                Đăng nhập
               </button>
               <button
                 type="button"
@@ -202,7 +202,7 @@ const Login = () => {
                 }`}
                 onClick={() => switchAuthMode("signup")}
               >
-                Sign up
+                Đăng ký
               </button>
             </div>
 
@@ -213,7 +213,7 @@ const Login = () => {
                     className="font-label text-xs font-bold uppercase tracking-widest text-on-surface-variant"
                     htmlFor="fullName"
                   >
-                    Full Name
+                    Họ và tên
                   </label>
                   <div className="relative group">
                     <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
@@ -235,7 +235,7 @@ const Login = () => {
               {/* Email */}
               <div className="space-y-1.5">
                 <label className="font-label text-xs font-bold uppercase tracking-widest text-on-surface-variant" htmlFor="email">
-                  Email Address
+                  Email
                 </label>
                 <div className="relative group">
                   <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
@@ -257,9 +257,9 @@ const Login = () => {
               <div className="space-y-1.5">
                 <div className="flex justify-between items-center">
                   <label className="font-label text-xs font-bold uppercase tracking-widest text-on-surface-variant" htmlFor="password">
-                    Password
+                    Mật khẩu
                   </label>
-                  <a className="text-[0.7rem] font-bold text-primary hover:opacity-80 transition-opacity cursor-pointer">Forgot?</a>
+                  <a className="text-[0.7rem] font-bold text-primary hover:opacity-80 transition-opacity cursor-pointer">Quên mật khẩu?</a>
                 </div>
                 <div className="relative group">
                   <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
@@ -290,7 +290,7 @@ const Login = () => {
                     className="font-label text-xs font-bold uppercase tracking-widest text-on-surface-variant"
                     htmlFor="confirmPassword"
                   >
-                    Confirm Password
+                    Xác nhận mật khẩu
                   </label>
                   <div className="relative group">
                     <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
@@ -334,11 +334,11 @@ const Login = () => {
                   <span>
                     {isSubmitting
                       ? isSignUp
-                        ? "Signing up..."
-                        : "Signing in..."
+                        ? "Đang đăng ký..."
+                        : "Đang đăng nhập..."
                       : isSignUp
-                        ? "Create account"
-                        : "Sign in"}
+                        ? "Tạo tài khoản"
+                        : "Đăng nhập"}
                   </span>
                   <ArrowRight className="w-5 h-5" />
                 </button>
@@ -347,13 +347,13 @@ const Login = () => {
 
 	            <div className="mt-10 text-center">
               <p className="text-on-surface-variant/60 font-body text-sm">
-                {isSignUp ? "Already have an account?" : "Don't have an account?"}{" "}
+                {isSignUp ? "Đã có tài khoản?" : "Chưa có tài khoản?"}{" "}
                 <button
                   type="button"
                   className="text-primary font-bold hover:underline decoration-2 underline-offset-4 ml-1 cursor-pointer"
                   onClick={() => switchAuthMode(isSignUp ? "signin" : "signup")}
                 >
-                  {isSignUp ? "Sign in" : "Sign up"}
+                  {isSignUp ? "Đăng nhập" : "Đăng ký"}
 	                </button>
 	              </p>
 	            </div>
@@ -366,7 +366,7 @@ const Login = () => {
         <div className="mt-8 flex justify-center gap-8 opacity-40">
           <div className="flex items-center gap-1.5">
             <Shield className="w-3.5 h-3.5" />
-            <span className="text-[10px] uppercase font-bold tracking-tighter">Enterprise Grade</span>
+            <span className="text-[10px] uppercase font-bold tracking-tighter">Tiêu chuẩn doanh nghiệp</span>
           </div>
           <div className="flex items-center gap-1.5">
             <LockIcon className="w-3.5 h-3.5" />

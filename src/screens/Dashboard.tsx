@@ -118,7 +118,7 @@ const Dashboard = () => {
             Mini CRM Dashboard
           </p>
           <h2 className="font-headline text-4xl font-bold tracking-tight text-on-surface md:text-5xl">
-            Tổng quan pipeline
+            Tổng quan
           </h2>
           <p className="max-w-2xl text-on-surface-variant">
             Theo dõi phân bổ trạng thái, deal cần chốt sớm và lead cần
@@ -154,7 +154,7 @@ const Dashboard = () => {
                 <kpi.icon className="h-5 w-5" />
               </div>
               <span className="rounded-full bg-white/70 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-secondary">
-                Live
+                Trực tiếp
               </span>
             </div>
             <p className="text-sm font-semibold text-on-surface-variant">

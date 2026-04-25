@@ -50,3 +50,9 @@ next-env.d.ts
 .vercel
 .netlify
 tsconfig.tsbuildinfo
+
+# tests
+**/*.test.ts
+**/*.test.tsx
+
+/supabase/.temp

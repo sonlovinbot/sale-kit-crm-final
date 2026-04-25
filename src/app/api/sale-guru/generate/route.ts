@@ -85,7 +85,7 @@ export async function POST(request: Request) {
   const profile = await getSessionProfile();
 
   if (!profile) {
-    return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+    return NextResponse.json({ message: "Bạn cần đăng nhập để sử dụng Sale Guru AI." }, { status: 401 });
   }
 
   let rawBody: unknown;
@@ -93,13 +93,13 @@ export async function POST(request: Request) {
   try {
     rawBody = await request.json();
   } catch {
-    return NextResponse.json({ message: "Invalid JSON body" }, { status: 400 });
+    return NextResponse.json({ message: "Dữ liệu gửi lên không hợp lệ." }, { status: 400 });
   }
 
   const parsed = saleGuruGenerateRequestSchema.safeParse(rawBody);
 
   if (!parsed.success) {
-    return NextResponse.json({ message: "Invalid request" }, { status: 400 });
+    return NextResponse.json({ message: "Yêu cầu không hợp lệ." }, { status: 400 });
   }
 
   const supabase = await createSupabaseServerClient();
@@ -115,7 +115,7 @@ export async function POST(request: Request) {
 
   if (!lead) {
     return NextResponse.json(
-      { message: "Lead not found or inaccessible" },
+      { message: "Không tìm thấy Lead hoặc bạn không có quyền truy cập." },
       { status: 404 },
     );
   }
