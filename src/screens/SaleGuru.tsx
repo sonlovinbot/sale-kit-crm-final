@@ -26,6 +26,10 @@ import {
   type SaleGuruStage,
 } from "@/lib/sale-guru/types";
 
+const VISIBLE_SALE_GURU_STAGES = SALE_GURU_STAGES.filter(
+  (stage) => stage !== "Tư vấn",
+);
+
 function formatGenerationDate(value: string) {
   return new Intl.DateTimeFormat("vi-VN", {
     day: "2-digit",
@@ -203,7 +207,7 @@ function SaleGuru() {
                 <span>Chọn giai đoạn</span>
               </label>
               <div className="flex flex-wrap gap-3">
-                {SALE_GURU_STAGES.map((stage) => (
+                {VISIBLE_SALE_GURU_STAGES.map((stage) => (
                   <button
                     key={stage}
                     type="button"
