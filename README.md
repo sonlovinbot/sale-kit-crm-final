@@ -43,7 +43,7 @@ graph TD
 
 ## 💻 Cài đặt & Chạy cục bộ
 
-1. **Yêu cầu môi trường:** `Node.js` hoặc `pnpm`/`bun`
+1. **Yêu cầu môi trường:** `Node.js` và `npm`
 2. **Clone dự án:**
    ```bash
    git clone https://github.com/sonlovinbot/sale-kit-demo.git

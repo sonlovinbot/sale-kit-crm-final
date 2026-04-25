@@ -10,9 +10,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint",
-    "test": "vitest run",
-    "test:watch": "vitest"
+    "lint": "next lint"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.10.0",
@@ -69,19 +67,15 @@
   },
   "devDependencies": {
     "@tailwindcss/typography": "^0.5.16",
-    "@testing-library/jest-dom": "^6.6.3",
-    "@testing-library/react": "^16.1.0",
     "@types/node": "^22.16.5",
     "@types/react": "^18.3.23",
     "@types/react-dom": "^18.3.7",
     "autoprefixer": "^10.4.21",
     "eslint": "^8.57.0",
     "eslint-config-next": "^15.0.3",
-    "jsdom": "^25.0.1",
     "postcss": "^8.5.6",
     "supabase": "^2.93.1",
     "tailwindcss": "^3.4.17",
-    "typescript": "^5.8.3",
-    "vitest": "^2.1.5"
+    "typescript": "^5.8.3"
   }
 }

@@ -3,9 +3,6 @@ node_modules
 /.pnp
 .pnp.js
 
-# testing
-/coverage
-
 # next.js
 /.next/
 /out/
@@ -26,6 +23,7 @@ pnpm-debug.log*
 lerna-debug.log*
 
 # local env files
+.env.local
 .env*.local
 
 # vercel
@@ -51,8 +49,7 @@ next-env.d.ts
 .netlify
 tsconfig.tsbuildinfo
 
-# tests
-**/*.test.ts
-**/*.test.tsx
-
 /supabase/.temp
+
+# local documentation
+/docs/
