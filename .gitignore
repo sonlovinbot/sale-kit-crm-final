@@ -56,3 +56,6 @@ tsconfig.tsbuildinfo
 **/*.test.tsx
 
 /supabase/.temp
+
+# local documentation
+/docs/
