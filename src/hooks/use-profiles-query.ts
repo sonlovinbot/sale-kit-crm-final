@@ -8,9 +8,10 @@ export const profilesKeys = {
   all: ["profiles"] as const,
 };
 
-export function useProfilesQuery() {
+export function useProfilesQuery({ enabled = true }: { enabled?: boolean } = {}) {
   return useQuery({
     queryKey: profilesKeys.all,
     queryFn: listProfiles,
+    enabled,
   });
 }

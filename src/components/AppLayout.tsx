@@ -4,6 +4,7 @@ import React, { type ReactNode, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { LayoutDashboard, UserSearch, Brain, Settings, PlusCircle, Bell, HelpCircle, Zap, LogOut } from "lucide-react";
 import { useLeadModal } from "@/contexts/LeadContext";
+import { ProfileProvider } from "@/contexts/ProfileContext";
 import type { Database } from "@/lib/supabase/database.types";
 import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
 import AddLeadModal from "./AddLeadModal";
@@ -59,6 +60,7 @@ const AppLayout = ({ children, profile }: { children: ReactNode; profile: Profil
   };
 
   return (
+    <ProfileProvider profile={profile}>
     <div className="flex min-h-screen bg-surface text-on-surface">
       {/* Sidebar */}
       <aside className="hidden md:flex flex-col h-screen w-64 fixed left-0 top-0 bg-surface-container-low custom-shadow z-50">
@@ -165,6 +167,7 @@ const AppLayout = ({ children, profile }: { children: ReactNode; profile: Profil
 
       <AddLeadModal profile={profile} />
     </div>
+    </ProfileProvider>
   );
 };
 
