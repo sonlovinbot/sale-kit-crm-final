@@ -6,7 +6,7 @@ create table if not exists public.ai_script_generations (
   input_snapshot jsonb not null,
   output_script jsonb not null,
   model text not null,
-  provider text not null default 'openrouter',
+  provider text not null default 'gemini',
   created_by uuid not null references public.profiles(id),
   created_at timestamptz not null default now()
 );

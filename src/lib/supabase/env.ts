@@ -3,17 +3,15 @@ export type SupabaseEnv = {
   supabaseAnonKey: string;
 };
 
-export type OpenRouterEnv = {
-  openRouterApiKey: string;
-  openRouterModel: string;
+export type GeminiEnv = {
+  geminiApiKey: string;
 };
 
 function requireEnv(
   name:
     | "NEXT_PUBLIC_SUPABASE_URL"
     | "NEXT_PUBLIC_SUPABASE_ANON_KEY"
-    | "OPENROUTER_API_KEY"
-    | "OPENROUTER_MODEL",
+    | "GEMINI_API_KEY",
   value: string | undefined,
 ) {
   if (!value) {
@@ -36,15 +34,8 @@ export function getSupabaseEnv(): SupabaseEnv {
   };
 }
 
-export function getOpenRouterEnv(): OpenRouterEnv {
+export function getGeminiEnv(): GeminiEnv {
   return {
-    openRouterApiKey: requireEnv(
-      "OPENROUTER_API_KEY",
-      process.env.OPENROUTER_API_KEY,
-    ),
-    openRouterModel: requireEnv(
-      "OPENROUTER_MODEL",
-      process.env.OPENROUTER_MODEL,
-    ),
+    geminiApiKey: requireEnv("GEMINI_API_KEY", process.env.GEMINI_API_KEY),
   };
 }

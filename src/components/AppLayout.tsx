@@ -17,12 +17,6 @@ const navItems = [
   { label: "Sale Guru AI", icon: Brain, path: "/sale-guru" },
 ];
 
-const topNavItems = [
-  { label: "Dashboard", path: "/dashboard" },
-  { label: "Lead", path: "/leads" },
-  { label: "Phân tích", path: "#" },
-];
-
 const getRoleLabel = (role: ProfileRow["role"]) => {
   return role === "leader" ? "Leader" : "Sales";
 };
@@ -110,26 +104,7 @@ const AppLayout = ({ children, profile }: { children: ReactNode; profile: Profil
       {/* Main */}
       <div className="flex-1 md:ml-64 flex flex-col min-w-0">
         {/* Top nav */}
-        <header className="sticky top-0 z-40 w-full px-6 py-3 bg-surface/80 backdrop-blur-md flex justify-between items-center border-b border-outline-variant/20">
-          <div className="hidden lg:flex items-center gap-6">
-            {topNavItems.map((item) => {
-              const isActive = pathname === item.path;
-              return (
-                <button
-                  key={item.label}
-                  onClick={() => router.push(item.path)}
-                  className={`font-headline text-sm font-semibold transition-colors ${
-                    isActive
-                      ? "text-primary-container border-b-2 border-primary-container pb-1"
-                      : "text-navy hover:text-primary-container"
-                  }`}
-                >
-                  {item.label}
-                </button>
-              );
-            })}
-          </div>
-
+        <header className="sticky top-0 z-40 w-full px-6 py-3 bg-surface/80 backdrop-blur-md flex justify-end items-center border-b border-outline-variant/20">
           <div className="flex items-center gap-4">
             <button className="p-2 text-on-surface-variant hover:bg-surface-container transition-colors rounded-full relative">
               <Bell className="w-5 h-5" />
