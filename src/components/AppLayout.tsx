@@ -4,6 +4,7 @@ import React, { type ReactNode, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { LayoutDashboard, UserSearch, Brain, Settings, PlusCircle, Bell, HelpCircle, Zap, LogOut } from "lucide-react";
 import { useLeadModal } from "@/contexts/LeadContext";
+import { ProfileProvider } from "@/contexts/ProfileContext";
 import type { Database } from "@/lib/supabase/database.types";
 import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
 import AddLeadModal from "./AddLeadModal";
@@ -12,15 +13,15 @@ type ProfileRow = Database["public"]["Tables"]["profiles"]["Row"];
 
 const navItems = [
   { label: "Dashboard", icon: LayoutDashboard, path: "/dashboard" },
-  { label: "Leads", icon: UserSearch, path: "/leads" },
+  { label: "Lead", icon: UserSearch, path: "/leads" },
   { label: "Sale Guru AI", icon: Brain, path: "/sale-guru" },
-  { label: "Settings", icon: Settings, path: "#" },
+  { label: "Cài đặt", icon: Settings, path: "#" },
 ];
 
 const topNavItems = [
   { label: "Dashboard", path: "/dashboard" },
-  { label: "Leads", path: "/leads" },
-  { label: "Insights", path: "#" },
+  { label: "Lead", path: "/leads" },
+  { label: "Phân tích", path: "#" },
 ];
 
 const getRoleLabel = (role: ProfileRow["role"]) => {
@@ -59,6 +60,7 @@ const AppLayout = ({ children, profile }: { children: ReactNode; profile: Profil
   };
 
   return (
+    <ProfileProvider profile={profile}>
     <div className="flex min-h-screen bg-surface text-on-surface">
       {/* Sidebar */}
       <aside className="hidden md:flex flex-col h-screen w-64 fixed left-0 top-0 bg-surface-container-low custom-shadow z-50">
@@ -69,7 +71,7 @@ const AppLayout = ({ children, profile }: { children: ReactNode; profile: Profil
           </div>
           <div>
             <h1 className="text-2xl font-black text-navy leading-none font-headline">SaleKit</h1>
-            <p className="text-[10px] font-bold uppercase tracking-widest text-outline">The Kinetic Workspace</p>
+            <p className="text-[10px] font-bold uppercase tracking-widest text-outline">Không gian làm việc linh hoạt</p>
           </div>
         </div>
 
@@ -94,14 +96,14 @@ const AppLayout = ({ children, profile }: { children: ReactNode; profile: Profil
           })}
         </nav>
 
-        {/* New Lead button */}
+        {/* Add Lead button */}
         <div className="p-4">
           <button
             onClick={() => openModal()}
             className="w-full signature-gradient text-primary-foreground font-bold py-3 px-4 rounded-lg flex items-center justify-center gap-2 shadow-lg hover:opacity-90 transition-opacity"
           >
             <PlusCircle className="w-5 h-5" />
-            <span>New Lead</span>
+            <span>Thêm Lead</span>
           </button>
         </div>
       </aside>
@@ -165,6 +167,7 @@ const AppLayout = ({ children, profile }: { children: ReactNode; profile: Profil
 
       <AddLeadModal profile={profile} />
     </div>
+    </ProfileProvider>
   );
 };
 

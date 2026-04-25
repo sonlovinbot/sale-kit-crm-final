@@ -11,9 +11,11 @@ import {
   deleteLead,
   getLeadById,
   listLeads,
+  markLeadContactedNow,
   updateLead,
+  updateLeadStatus,
 } from "@/lib/leads/api";
-import type { LeadFormValues } from "@/lib/leads/types";
+import type { LeadFormValues, LeadStatus } from "@/lib/leads/types";
 
 export const leadsKeys = {
   all: ["leads"] as const,
@@ -55,6 +57,35 @@ export function useUpdateLeadMutation(id: string) {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: leadsKeys.all }),
         queryClient.invalidateQueries({ queryKey: leadsKeys.detail(id) }),
+      ]);
+    },
+  });
+}
+
+export function useUpdateLeadStatusMutation() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ id, status }: { id: string; status: LeadStatus }) =>
+      updateLeadStatus(id, status),
+    onSuccess: async (lead) => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: leadsKeys.all }),
+        queryClient.invalidateQueries({ queryKey: leadsKeys.detail(lead.id) }),
+      ]);
+    },
+  });
+}
+
+export function useMarkLeadContactedNowMutation() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (id: string) => markLeadContactedNow(id),
+    onSuccess: async (lead) => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: leadsKeys.all }),
+        queryClient.invalidateQueries({ queryKey: leadsKeys.detail(lead.id) }),
       ]);
     },
   });

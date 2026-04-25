@@ -9,6 +9,7 @@ import {
   useUpdateLeadMutation,
 } from "@/hooks/use-leads-query";
 import { useProfilesQuery } from "@/hooks/use-profiles-query";
+import { LEAD_STATUSES } from "@/lib/leads/types";
 import type { LeadFormValues } from "@/lib/leads/types";
 import { toOwnerOptions, type ProfileRow } from "@/lib/profiles/api";
 
@@ -16,24 +17,21 @@ const createDefaultFormValues = (profile: ProfileRow): LeadFormValues => ({
   name: "",
   company: "",
   phone: "",
+  email: "",
+  problem: "",
+  currentState: "",
+  source: "",
   status: "Mới",
   ownerId: profile.id,
   ownerName: profile.full_name,
   notes: "",
+  expectedCloseDate: "",
 });
-
-const statusOptions: LeadFormValues["status"][] = [
-  "Mới",
-  "Đang liên hệ",
-  "Đã báo giá",
-  "Đã chốt",
-  "Thất bại",
-];
 
 const AddLeadModal = ({ profile }: { profile: ProfileRow }) => {
   const { isModalOpen, editingLead, closeModal } = useLeadModal();
   const { data: profiles = [], isPending: isProfilesPending } =
-    useProfilesQuery();
+    useProfilesQuery({ enabled: profile.role === "leader" });
   const createLeadMutation = useCreateLeadMutation();
   const updateLeadMutation = useUpdateLeadMutation(editingLead?.id ?? "");
   const [formData, setFormData] = useState<LeadFormValues>(() =>
@@ -62,10 +60,15 @@ const AddLeadModal = ({ profile }: { profile: ProfileRow }) => {
         name: editingLead.name,
         company: editingLead.company,
         phone: editingLead.phone,
+        email: editingLead.email,
+        problem: editingLead.problem,
+        currentState: editingLead.currentState,
+        source: editingLead.source,
         status: editingLead.status,
         ownerId: editingLead.ownerId,
         ownerName: editingLead.ownerName,
         notes: editingLead.notes,
+        expectedCloseDate: editingLead.expectedCloseDate ?? "",
       });
       setSubmitError(null);
       return;
@@ -100,7 +103,7 @@ const AddLeadModal = ({ profile }: { profile: ProfileRow }) => {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-      <div className="flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-xl bg-white shadow-xl">
+      <div className="flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-xl bg-white shadow-xl">
         <div className="flex shrink-0 items-center justify-between border-b border-gray-100 p-5">
           <h3 className="text-lg font-bold">
             {editingLead ? "Sửa thông tin khách hàng" : "Thêm khách hàng mới"}
@@ -163,6 +166,32 @@ const AddLeadModal = ({ profile }: { profile: ProfileRow }) => {
                 disabled={isPending}
               />
             </div>
+            <div className="col-span-2 md:col-span-1">
+              <label className="mb-1 block text-sm font-medium">Email</label>
+              <input
+                type="email"
+                className="w-full rounded-lg border border-gray-200 p-2.5 focus:outline-none focus:ring-2 focus:ring-primary/50"
+                value={formData.email}
+                onChange={(e) =>
+                  setFormData({ ...formData, email: e.target.value })
+                }
+                placeholder="khach@example.com"
+                disabled={isPending}
+              />
+            </div>
+            <div className="col-span-2 md:col-span-1">
+              <label className="mb-1 block text-sm font-medium">Nguồn</label>
+              <input
+                type="text"
+                className="w-full rounded-lg border border-gray-200 p-2.5 focus:outline-none focus:ring-2 focus:ring-primary/50"
+                value={formData.source}
+                onChange={(e) =>
+                  setFormData({ ...formData, source: e.target.value })
+                }
+                placeholder="Facebook, Website, Giới thiệu..."
+                disabled={isPending}
+              />
+            </div>
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div>
@@ -180,7 +209,7 @@ const AddLeadModal = ({ profile }: { profile: ProfileRow }) => {
                 }
                 disabled={isPending}
               >
-                {statusOptions.map((status) => (
+                {LEAD_STATUSES.map((status) => (
                   <option key={status} value={status}>
                     {status}
                   </option>
@@ -215,15 +244,66 @@ const AddLeadModal = ({ profile }: { profile: ProfileRow }) => {
               </select>
             </div>
           </div>
+          <div>
+            <label className="mb-1 block text-sm font-medium">
+              Ngày dự kiến chốt
+            </label>
+            <input
+              type="date"
+              className="w-full rounded-lg border border-gray-200 p-2.5 focus:outline-none focus:ring-2 focus:ring-primary/50"
+              value={formData.expectedCloseDate}
+              onChange={(e) =>
+                setFormData({
+                  ...formData,
+                  expectedCloseDate: e.target.value,
+                })
+              }
+              disabled={isPending}
+            />
+            <p className="mt-1 text-xs text-secondary">
+              Dùng để dashboard cảnh báo deal sắp chốt trong 7 ngày.
+            </p>
+          </div>
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <div>
+              <label className="mb-1 block text-sm font-medium">
+                Vấn đề đang gặp
+              </label>
+              <textarea
+                rows={3}
+                className="w-full rounded-lg border border-gray-200 p-2.5 outline-none focus:ring-2 focus:ring-primary/50"
+                value={formData.problem}
+                onChange={(e) =>
+                  setFormData({ ...formData, problem: e.target.value })
+                }
+                placeholder="Khách đang gặp vấn đề gì?"
+                disabled={isPending}
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-sm font-medium">
+                Thực trạng
+              </label>
+              <textarea
+                rows={3}
+                className="w-full rounded-lg border border-gray-200 p-2.5 outline-none focus:ring-2 focus:ring-primary/50"
+                value={formData.currentState}
+                onChange={(e) =>
+                  setFormData({ ...formData, currentState: e.target.value })
+                }
+                placeholder="Hiện tại khách đang xử lý ra sao?"
+                disabled={isPending}
+              />
+            </div>
+          </div>
           <div className="pt-2">
             <label className="mb-1 block text-sm font-medium">
-              Ghi chú (Note) *{" "}
+              Ghi chú nội bộ{" "}
               <span className="text-xs font-normal italic text-secondary">
                 Dữ liệu quan trọng cho AI phân tích
               </span>
             </label>
             <textarea
-              required
               rows={3}
               className="w-full rounded-lg border border-gray-200 p-2.5 outline-none focus:ring-2 focus:ring-primary/50"
               value={formData.notes}

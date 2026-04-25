@@ -2,9 +2,9 @@
 
 import React from "react";
 import { useParams, useRouter } from "next/navigation";
-import { Phone, Mail, Facebook, Pencil, Users, PhoneCall, MailIcon, AlertCircle, Info, Star, PlusCircle } from "lucide-react";
+import { Phone, Mail, Facebook, Pencil, Users, PhoneCall, MailIcon, AlertCircle, Info, Star, PlusCircle, CalendarClock } from "lucide-react";
 import { useLeadQuery } from "@/hooks/use-leads-query";
-import { formatLeadLastContact, getLeadStatusClass } from "@/lib/leads/presentation";
+import { formatLeadDate, formatLeadLastContact, getLeadStatusClass } from "@/lib/leads/presentation";
 
 const LeadDetail = () => {
   const params = useParams<{ id?: string | string[] }>();
@@ -96,7 +96,7 @@ const LeadDetail = () => {
                   </div>
                   <div>
                     <p className="text-[10px] font-bold text-secondary uppercase tracking-tighter opacity-60">Email</p>
-                    <p className="text-sm font-semibold text-on-surface text-gray-400">Chưa cập nhật</p>
+                    <p className="text-sm font-semibold text-on-surface">{lead.email || "Chưa cập nhật"}</p>
                   </div>
                 </div>
                 <div className="grid grid-cols-2 gap-4 pt-2">
@@ -104,7 +104,7 @@ const LeadDetail = () => {
                     <p className="text-[10px] font-bold text-secondary uppercase tracking-tighter opacity-60 mb-1">Nguồn</p>
                     <div className="flex items-center gap-2">
                       <Facebook className="w-4 h-4 text-blue-600" />
-                      <span className="text-sm font-semibold">Direct</span>
+                      <span className="text-sm font-semibold">{lead.source || "Chưa cập nhật"}</span>
                     </div>
                   </div>
                   <div className="bg-surface-container-low p-4 rounded-lg">
@@ -114,6 +114,13 @@ const LeadDetail = () => {
                         {getInitials(lead.ownerName)}
                       </div>
                       <span className="text-sm font-semibold truncate" title={lead.ownerName}>{lead.ownerName}</span>
+                    </div>
+                  </div>
+                  <div className="col-span-2 bg-surface-container-low p-4 rounded-lg">
+                    <p className="text-[10px] font-bold text-secondary uppercase tracking-tighter opacity-60 mb-1">Ngày dự kiến chốt</p>
+                    <div className="flex items-center gap-2">
+                      <CalendarClock className="w-4 h-4 text-primary" />
+                      <span className="text-sm font-semibold">{formatLeadDate(lead.expectedCloseDate)}</span>
                     </div>
                   </div>
                 </div>
@@ -160,11 +167,23 @@ const LeadDetail = () => {
               <div className="md:col-span-2 bg-surface-container-lowest p-6 rounded-2xl custom-shadow border-l-4 border-error">
                 <div className="flex items-center gap-3 mb-4">
                   <AlertCircle className="w-5 h-5 text-error" />
-                    <h3 className="font-headline font-bold text-lg">Ghi chú & Pain Points (Dữ liệu AI)</h3>
+                    <h3 className="font-headline font-bold text-lg">Vấn đề đang gặp</h3>
                 </div>
                 <div className="p-4 bg-surface-container-low rounded-xl">
                   <p className="text-sm text-on-surface-variant leading-relaxed whitespace-pre-wrap">
-                    {lead.notes || "Chưa có ghi chú nào. Vui lòng cập nhật để AI có thể phân tích chính xác hơn."}
+                    {lead.problem || "Chưa cập nhật vấn đề khách hàng đang gặp."}
+                  </p>
+                </div>
+              </div>
+
+              <div className="md:col-span-2 bg-surface-container-lowest p-6 rounded-2xl custom-shadow border-l-4 border-primary">
+                <div className="flex items-center gap-3 mb-4">
+                  <Info className="w-5 h-5 text-primary" />
+                  <h3 className="font-headline font-bold text-lg">Thực trạng</h3>
+                </div>
+                <div className="p-4 bg-surface-container-low rounded-xl">
+                  <p className="text-sm text-on-surface-variant leading-relaxed whitespace-pre-wrap">
+                    {lead.currentState || "Chưa cập nhật thực trạng hiện tại."}
                   </p>
                 </div>
               </div>
@@ -180,7 +199,7 @@ const LeadDetail = () => {
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <div className="bg-white/10 backdrop-blur-md p-3 rounded-lg border border-white/5">
                       <p className="text-[10px] font-bold text-primary-fixed uppercase tracking-widest mb-1">Mục tiêu 1</p>
-                      <p className="text-xs font-medium">Cập nhật sau</p>
+                      <p className="text-xs font-medium">{lead.notes || "Cập nhật sau"}</p>
                     </div>
                   </div>
                 </div>
@@ -205,7 +224,7 @@ const LeadDetail = () => {
                   <div className="bg-surface-container-lowest p-5 rounded-xl shadow-sm">
                     <div className="flex justify-between items-start mb-2">
                     <h4 className="font-bold text-on-surface">Đồng bộ khách hàng vào hệ thống</h4>
-                      <span className="text-xs text-secondary/60">{formatLeadLastContact(lead.lastContactAt)}</span>
+                      <span className="text-xs text-secondary/60">Tạo ngày {formatLeadDate(lead.createdAt)}</span>
                     </div>
                       <p className="text-sm text-on-surface-variant leading-relaxed mb-3">
                       Khách hàng được cập nhật trực tiếp vào cơ sở dữ liệu hệ thống.
