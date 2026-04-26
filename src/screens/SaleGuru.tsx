@@ -310,8 +310,7 @@ function SaleGuru() {
                   </h3>
                   <p className="text-sm text-on-surface-variant">
                     {activeGeneration.stage} •{" "}
-                    {formatGenerationDate(activeGeneration.createdAt)} •{" "}
-                    {activeGeneration.model}
+                    {formatGenerationDate(activeGeneration.createdAt)}
                   </p>
                 </div>
                 {copyFeedback ? (

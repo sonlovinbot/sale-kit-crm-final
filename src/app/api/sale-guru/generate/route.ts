@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { getSessionProfile } from "@/lib/auth/get-session-profile";
 import { LEAD_STATUSES, type LeadStatus } from "@/lib/leads/types";
 import { createSaleGuruInputSnapshot } from "@/lib/sale-guru/context";
-import { SaleGuruOutputFormatError, generateSaleGuruScript } from "@/lib/sale-guru/openrouter";
+import { SaleGuruOutputFormatError, generateSaleGuruScript } from "@/lib/sale-guru/gemini";
 import { buildSaleGuruPrompt } from "@/lib/sale-guru/prompt";
 import { saleGuruGenerateRequestSchema, saleGuruScriptSchema, saleGuruStageSchema } from "@/lib/sale-guru/schema";
 import type { SaleGuruGeneration, SaleGuruInputSnapshot, SaleGuruScript } from "@/lib/sale-guru/types";
@@ -134,7 +134,7 @@ export async function POST(request: Request) {
         input_snapshot: snapshot,
         output_script: result.script,
         model: result.model,
-        provider: "openrouter",
+        provider: "gemini",
         created_by: profile.id,
       })
       .select("*")
