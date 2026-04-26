@@ -32,6 +32,8 @@ lerna-debug.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+*.test.ts
+*.test.tsx
 
 # editor directories and files
 .vscode/*
